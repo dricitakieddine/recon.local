@@ -1,0 +1,50 @@
+# recon.local — self-hosted OSINT. docker compose up -> http://localhost:3000
+# two services (web, api), one volume. no auth. bound to 127.0.0.1.
+name: recon-local
+
+services:
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    image: recon-local-api:latest
+    container_name: recon-api
+    env_file:
+      - .env
+    environment:
+      RECON_HOST: 0.0.0.0
+      RECON_PORT: "8000"
+      RECON_DATA_DIR: /data
+    volumes:
+      - recon-data:/data
+    ports:
+      - "127.0.0.1:8000:8000"        # bound to localhost; no auth
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    image: recon-local-web:latest
+    container_name: recon-web
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "127.0.0.1:3000:3000"        # bound to localhost
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  recon-data:
+    name: recon-data

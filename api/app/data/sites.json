@@ -1,0 +1,740 @@
+[
+ {
+  "name": "500px",
+  "url_template": "https://500px.com/{u}",
+  "url_main": "https://500px.com",
+  "category": "image"
+ },
+ {
+  "name": "About.me",
+  "url_template": "https://about.me/{u}",
+  "url_main": "https://about.me",
+  "category": "misc"
+ },
+ {
+  "name": "Academia",
+  "url_template": "https://independent.academia.edu/{u}",
+  "url_main": "https://www.academia.edu",
+  "category": "misc"
+ },
+ {
+  "name": "AngelList",
+  "url_template": "https://angel.co/u/{u}",
+  "url_main": "https://angel.co",
+  "category": "misc"
+ },
+ {
+  "name": "ArtStation",
+  "url_template": "https://www.artstation.com/{u}",
+  "url_main": "https://www.artstation.com",
+  "category": "image"
+ },
+ {
+  "name": "Bandcamp",
+  "url_template": "https://{u}.bandcamp.com",
+  "url_main": "https://bandcamp.com",
+  "category": "music"
+ },
+ {
+  "name": "Behance",
+  "url_template": "https://www.behance.net/{u}",
+  "url_main": "https://www.behance.net",
+  "category": "image"
+ },
+ {
+  "name": "Bitbucket",
+  "url_template": "https://bitbucket.org/{u}/",
+  "url_main": "https://bitbucket.org",
+  "category": "dev"
+ },
+ {
+  "name": "Blogger",
+  "url_template": "https://{u}.blogspot.com",
+  "url_main": "https://www.blogger.com",
+  "category": "writing"
+ },
+ {
+  "name": "Bluesky",
+  "url_template": "https://bsky.app/profile/{u}",
+  "url_main": "https://bsky.app",
+  "category": "social"
+ },
+ {
+  "name": "Bugcrowd",
+  "url_template": "https://bugcrowd.com/{u}",
+  "url_main": "https://bugcrowd.com",
+  "category": "security"
+ },
+ {
+  "name": "BuyMeACoffee",
+  "url_template": "https://www.buymeacoffee.com/{u}",
+  "url_main": "https://www.buymeacoffee.com",
+  "category": "misc"
+ },
+ {
+  "name": "Calendly",
+  "url_template": "https://calendly.com/{u}",
+  "url_main": "https://calendly.com",
+  "category": "misc"
+ },
+ {
+  "name": "Carrd",
+  "url_template": "https://{u}.carrd.co",
+  "url_main": "https://carrd.co",
+  "category": "misc"
+ },
+ {
+  "name": "CashApp",
+  "url_template": "https://cash.app/${u}",
+  "url_main": "https://cash.app",
+  "category": "misc"
+ },
+ {
+  "name": "Chess",
+  "url_template": "https://www.chess.com/member/{u}",
+  "url_main": "https://www.chess.com",
+  "category": "gaming"
+ },
+ {
+  "name": "Codeberg",
+  "url_template": "https://codeberg.org/{u}",
+  "url_main": "https://codeberg.org",
+  "category": "dev"
+ },
+ {
+  "name": "Codepen",
+  "url_template": "https://codepen.io/{u}",
+  "url_main": "https://codepen.io",
+  "category": "dev"
+ },
+ {
+  "name": "CratesIO",
+  "url_template": "https://crates.io/users/{u}",
+  "url_main": "https://crates.io",
+  "category": "dev"
+ },
+ {
+  "name": "Crunchbase",
+  "url_template": "https://www.crunchbase.com/person/{u}",
+  "url_main": "https://www.crunchbase.com",
+  "category": "misc"
+ },
+ {
+  "name": "Dailymotion",
+  "url_template": "https://www.dailymotion.com/{u}",
+  "url_main": "https://www.dailymotion.com",
+  "category": "video"
+ },
+ {
+  "name": "DeviantArt",
+  "url_template": "https://www.deviantart.com/{u}",
+  "url_main": "https://www.deviantart.com",
+  "category": "image"
+ },
+ {
+  "name": "DevTo",
+  "url_template": "https://dev.to/{u}",
+  "url_main": "https://dev.to",
+  "category": "dev"
+ },
+ {
+  "name": "Disqus",
+  "url_template": "https://disqus.com/by/{u}/",
+  "url_main": "https://disqus.com",
+  "category": "forum"
+ },
+ {
+  "name": "DockerHub",
+  "url_template": "https://hub.docker.com/u/{u}",
+  "url_main": "https://hub.docker.com",
+  "category": "dev"
+ },
+ {
+  "name": "Dribbble",
+  "url_template": "https://dribbble.com/{u}",
+  "url_main": "https://dribbble.com",
+  "category": "image"
+ },
+ {
+  "name": "eBay",
+  "url_template": "https://www.ebay.com/usr/{u}",
+  "url_main": "https://www.ebay.com",
+  "category": "shopping"
+ },
+ {
+  "name": "Etsy",
+  "url_template": "https://www.etsy.com/shop/{u}",
+  "url_main": "https://www.etsy.com",
+  "category": "shopping"
+ },
+ {
+  "name": "Facebook",
+  "url_template": "https://www.facebook.com/{u}",
+  "url_main": "https://www.facebook.com",
+  "category": "social"
+ },
+ {
+  "name": "Fark",
+  "url_template": "https://www.fark.com/users/{u}",
+  "url_main": "https://www.fark.com",
+  "category": "forum"
+ },
+ {
+  "name": "Figma",
+  "url_template": "https://www.figma.com/@{u}",
+  "url_main": "https://www.figma.com",
+  "category": "dev"
+ },
+ {
+  "name": "Fiverr",
+  "url_template": "https://www.fiverr.com/{u}",
+  "url_main": "https://www.fiverr.com",
+  "category": "misc"
+ },
+ {
+  "name": "Flickr",
+  "url_template": "https://www.flickr.com/people/{u}",
+  "url_main": "https://www.flickr.com",
+  "category": "image"
+ },
+ {
+  "name": "Ghost",
+  "url_template": "https://{u}.ghost.io",
+  "url_main": "https://ghost.org",
+  "category": "writing"
+ },
+ {
+  "name": "GitBook",
+  "url_template": "https://{u}.gitbook.io",
+  "url_main": "https://www.gitbook.com",
+  "category": "dev"
+ },
+ {
+  "name": "GitHub",
+  "url_template": "https://github.com/{u}",
+  "url_main": "https://github.com",
+  "category": "dev"
+ },
+ {
+  "name": "GitLab",
+  "url_template": "https://gitlab.com/{u}",
+  "url_main": "https://gitlab.com",
+  "category": "dev"
+ },
+ {
+  "name": "Gog",
+  "url_template": "https://www.gog.com/u/{u}",
+  "url_main": "https://www.gog.com",
+  "category": "gaming"
+ },
+ {
+  "name": "Goodreads",
+  "url_template": "https://www.goodreads.com/{u}",
+  "url_main": "https://www.goodreads.com",
+  "category": "books"
+ },
+ {
+  "name": "Gravatar",
+  "url_template": "https://gravatar.com/{u}",
+  "url_main": "https://gravatar.com",
+  "category": "misc"
+ },
+ {
+  "name": "Gumroad",
+  "url_template": "https://{u}.gumroad.com",
+  "url_main": "https://gumroad.com",
+  "category": "misc"
+ },
+ {
+  "name": "HackerNews",
+  "url_template": "https://news.ycombinator.com/user?id={u}",
+  "url_main": "https://news.ycombinator.com",
+  "category": "dev"
+ },
+ {
+  "name": "HackerOne",
+  "url_template": "https://hackerone.com/{u}",
+  "url_main": "https://hackerone.com",
+  "category": "security"
+ },
+ {
+  "name": "HackerRank",
+  "url_template": "https://www.hackerrank.com/{u}",
+  "url_main": "https://www.hackerrank.com",
+  "category": "dev"
+ },
+ {
+  "name": "HackTheBox",
+  "url_template": "https://app.hackthebox.com/users/{u}",
+  "url_main": "https://www.hackthebox.com",
+  "category": "security"
+ },
+ {
+  "name": "Hashnode",
+  "url_template": "https://hashnode.com/@{u}",
+  "url_main": "https://hashnode.com",
+  "category": "dev"
+ },
+ {
+  "name": "Imgur",
+  "url_template": "https://imgur.com/user/{u}",
+  "url_main": "https://imgur.com",
+  "category": "image"
+ },
+ {
+  "name": "Instagram",
+  "url_template": "https://www.instagram.com/{u}/",
+  "url_main": "https://www.instagram.com",
+  "category": "social"
+ },
+ {
+  "name": "Issuu",
+  "url_template": "https://issuu.com/{u}",
+  "url_main": "https://issuu.com",
+  "category": "misc"
+ },
+ {
+  "name": "ItchIO",
+  "url_template": "https://{u}.itch.io",
+  "url_main": "https://itch.io",
+  "category": "gaming"
+ },
+ {
+  "name": "Kaggle",
+  "url_template": "https://www.kaggle.com/{u}",
+  "url_main": "https://www.kaggle.com",
+  "category": "dev"
+ },
+ {
+  "name": "Keybase",
+  "url_template": "https://keybase.io/{u}",
+  "url_main": "https://keybase.io",
+  "category": "dev"
+ },
+ {
+  "name": "Kick",
+  "url_template": "https://kick.com/{u}",
+  "url_main": "https://kick.com",
+  "category": "video"
+ },
+ {
+  "name": "Ko-fi",
+  "url_template": "https://ko-fi.com/{u}",
+  "url_main": "https://ko-fi.com",
+  "category": "misc"
+ },
+ {
+  "name": "Kongregate",
+  "url_template": "https://www.kongregate.com/accounts/{u}",
+  "url_main": "https://www.kongregate.com",
+  "category": "gaming"
+ },
+ {
+  "name": "LastFM",
+  "url_template": "https://www.last.fm/user/{u}",
+  "url_main": "https://www.last.fm",
+  "category": "music"
+ },
+ {
+  "name": "Launchpad",
+  "url_template": "https://launchpad.net/~{u}",
+  "url_main": "https://launchpad.net",
+  "category": "dev"
+ },
+ {
+  "name": "LeetCode",
+  "url_template": "https://leetcode.com/u/{u}/",
+  "url_main": "https://leetcode.com",
+  "category": "dev"
+ },
+ {
+  "name": "Letterboxd",
+  "url_template": "https://letterboxd.com/{u}/",
+  "url_main": "https://letterboxd.com",
+  "category": "misc"
+ },
+ {
+  "name": "Lichess",
+  "url_template": "https://lichess.org/@/{u}",
+  "url_main": "https://lichess.org",
+  "category": "gaming"
+ },
+ {
+  "name": "LinkedIn",
+  "url_template": "https://www.linkedin.com/in/{u}",
+  "url_main": "https://www.linkedin.com",
+  "category": "social"
+ },
+ {
+  "name": "Linktree",
+  "url_template": "https://linktr.ee/{u}",
+  "url_main": "https://linktr.ee",
+  "category": "misc"
+ },
+ {
+  "name": "Lobsters",
+  "url_template": "https://lobste.rs/u/{u}",
+  "url_main": "https://lobste.rs",
+  "category": "dev"
+ },
+ {
+  "name": "Mastodon",
+  "url_template": "https://mastodon.social/@{u}",
+  "url_main": "https://mastodon.social",
+  "category": "social"
+ },
+ {
+  "name": "Medium",
+  "url_template": "https://medium.com/@{u}",
+  "url_main": "https://medium.com",
+  "category": "writing"
+ },
+ {
+  "name": "Minecraft",
+  "url_template": "https://namemc.com/profile/{u}",
+  "url_main": "https://namemc.com",
+  "category": "gaming"
+ },
+ {
+  "name": "Mixer",
+  "url_template": "https://mixer.com/{u}",
+  "url_main": "https://mixer.com",
+  "category": "video"
+ },
+ {
+  "name": "MyAnimeList",
+  "url_template": "https://myanimelist.net/profile/{u}",
+  "url_main": "https://myanimelist.net",
+  "category": "misc"
+ },
+ {
+  "name": "Newgrounds",
+  "url_template": "https://{u}.newgrounds.com",
+  "url_main": "https://www.newgrounds.com",
+  "category": "gaming"
+ },
+ {
+  "name": "Notion",
+  "url_template": "https://www.notion.so/{u}",
+  "url_main": "https://www.notion.so",
+  "category": "misc"
+ },
+ {
+  "name": "npm",
+  "url_template": "https://www.npmjs.com/~{u}",
+  "url_main": "https://www.npmjs.com",
+  "category": "dev"
+ },
+ {
+  "name": "OpenStreetMap",
+  "url_template": "https://www.openstreetmap.org/user/{u}",
+  "url_main": "https://www.openstreetmap.org",
+  "category": "misc"
+ },
+ {
+  "name": "ORCID",
+  "url_template": "https://orcid.org/{u}",
+  "url_main": "https://orcid.org",
+  "category": "misc"
+ },
+ {
+  "name": "Osu",
+  "url_template": "https://osu.ppy.sh/users/{u}",
+  "url_main": "https://osu.ppy.sh",
+  "category": "gaming"
+ },
+ {
+  "name": "Pastebin",
+  "url_template": "https://pastebin.com/u/{u}",
+  "url_main": "https://pastebin.com",
+  "category": "misc"
+ },
+ {
+  "name": "Patreon",
+  "url_template": "https://www.patreon.com/{u}",
+  "url_main": "https://www.patreon.com",
+  "category": "misc"
+ },
+ {
+  "name": "PayPal",
+  "url_template": "https://www.paypal.me/{u}",
+  "url_main": "https://www.paypal.com",
+  "category": "misc"
+ },
+ {
+  "name": "Pinterest",
+  "url_template": "https://www.pinterest.com/{u}/",
+  "url_main": "https://www.pinterest.com",
+  "category": "social"
+ },
+ {
+  "name": "PlayStation",
+  "url_template": "https://psnprofiles.com/{u}",
+  "url_main": "https://psnprofiles.com",
+  "category": "gaming"
+ },
+ {
+  "name": "ProductHunt",
+  "url_template": "https://www.producthunt.com/@{u}",
+  "url_main": "https://www.producthunt.com",
+  "category": "dev"
+ },
+ {
+  "name": "PyPI",
+  "url_template": "https://pypi.org/user/{u}/",
+  "url_main": "https://pypi.org",
+  "category": "dev"
+ },
+ {
+  "name": "Quora",
+  "url_template": "https://www.quora.com/profile/{u}",
+  "url_main": "https://www.quora.com",
+  "category": "forum"
+ },
+ {
+  "name": "Redbubble",
+  "url_template": "https://www.redbubble.com/people/{u}",
+  "url_main": "https://www.redbubble.com",
+  "category": "shopping"
+ },
+ {
+  "name": "Reddit",
+  "url_template": "https://www.reddit.com/user/{u}/",
+  "url_main": "https://www.reddit.com",
+  "category": "forum"
+ },
+ {
+  "name": "Replit",
+  "url_template": "https://replit.com/@{u}",
+  "url_main": "https://replit.com",
+  "category": "dev"
+ },
+ {
+  "name": "ResearchGate",
+  "url_template": "https://www.researchgate.net/profile/{u}",
+  "url_main": "https://www.researchgate.net",
+  "category": "misc"
+ },
+ {
+  "name": "Roblox",
+  "url_template": "https://www.roblox.com/user.aspx?username={u}",
+  "url_main": "https://www.roblox.com",
+  "category": "gaming"
+ },
+ {
+  "name": "RubyGems",
+  "url_template": "https://rubygems.org/profiles/{u}",
+  "url_main": "https://rubygems.org",
+  "category": "dev"
+ },
+ {
+  "name": "Rumble",
+  "url_template": "https://rumble.com/c/{u}",
+  "url_main": "https://rumble.com",
+  "category": "video"
+ },
+ {
+  "name": "RuneScape",
+  "url_template": "https://secure.runescape.com/m=hiscore_oldschool/hiscorepersonal?user1={u}",
+  "url_main": "https://www.runescape.com",
+  "category": "gaming"
+ },
+ {
+  "name": "Scribd",
+  "url_template": "https://www.scribd.com/{u}",
+  "url_main": "https://www.scribd.com",
+  "category": "misc"
+ },
+ {
+  "name": "Slashdot",
+  "url_template": "https://slashdot.org/~{u}",
+  "url_main": "https://slashdot.org",
+  "category": "forum"
+ },
+ {
+  "name": "SlideShare",
+  "url_template": "https://www.slideshare.net/{u}",
+  "url_main": "https://www.slideshare.net",
+  "category": "misc"
+ },
+ {
+  "name": "Snapchat",
+  "url_template": "https://www.snapchat.com/add/{u}",
+  "url_main": "https://www.snapchat.com",
+  "category": "social"
+ },
+ {
+  "name": "SoundCloud",
+  "url_template": "https://soundcloud.com/{u}",
+  "url_main": "https://soundcloud.com",
+  "category": "music"
+ },
+ {
+  "name": "SourceForge",
+  "url_template": "https://sourceforge.net/u/{u}/profile/",
+  "url_main": "https://sourceforge.net",
+  "category": "dev"
+ },
+ {
+  "name": "Speedrun",
+  "url_template": "https://www.speedrun.com/users/{u}",
+  "url_main": "https://www.speedrun.com",
+  "category": "gaming"
+ },
+ {
+  "name": "Spotify",
+  "url_template": "https://open.spotify.com/user/{u}",
+  "url_main": "https://open.spotify.com",
+  "category": "music"
+ },
+ {
+  "name": "StackExchange",
+  "url_template": "https://stackexchange.com/users/{u}",
+  "url_main": "https://stackexchange.com",
+  "category": "forum"
+ },
+ {
+  "name": "StackOverflow",
+  "url_template": "https://stackoverflow.com/users/{u}",
+  "url_main": "https://stackoverflow.com",
+  "category": "dev"
+ },
+ {
+  "name": "SteamCommunity",
+  "url_template": "https://steamcommunity.com/id/{u}",
+  "url_main": "https://steamcommunity.com",
+  "category": "gaming"
+ },
+ {
+  "name": "SteamProfile",
+  "url_template": "https://steamcommunity.com/profiles/{u}",
+  "url_main": "https://steamcommunity.com",
+  "category": "gaming"
+ },
+ {
+  "name": "Substack",
+  "url_template": "https://{u}.substack.com",
+  "url_main": "https://substack.com",
+  "category": "writing"
+ },
+ {
+  "name": "Telegram",
+  "url_template": "https://t.me/{u}",
+  "url_main": "https://t.me",
+  "category": "social"
+ },
+ {
+  "name": "Threads",
+  "url_template": "https://www.threads.net/@{u}",
+  "url_main": "https://www.threads.net",
+  "category": "social"
+ },
+ {
+  "name": "TikTok",
+  "url_template": "https://www.tiktok.com/@{u}",
+  "url_main": "https://www.tiktok.com",
+  "category": "social"
+ },
+ {
+  "name": "Trackmania",
+  "url_template": "https://trackmania.io/#/player/{u}",
+  "url_main": "https://trackmania.io",
+  "category": "gaming"
+ },
+ {
+  "name": "Trello",
+  "url_template": "https://trello.com/{u}",
+  "url_main": "https://trello.com",
+  "category": "misc"
+ },
+ {
+  "name": "TryHackMe",
+  "url_template": "https://tryhackme.com/p/{u}",
+  "url_main": "https://tryhackme.com",
+  "category": "security"
+ },
+ {
+  "name": "Tumblr",
+  "url_template": "https://{u}.tumblr.com",
+  "url_main": "https://www.tumblr.com",
+  "category": "social"
+ },
+ {
+  "name": "Twitch",
+  "url_template": "https://www.twitch.tv/{u}",
+  "url_main": "https://www.twitch.tv",
+  "category": "video"
+ },
+ {
+  "name": "Twitter",
+  "url_template": "https://twitter.com/{u}",
+  "url_main": "https://twitter.com",
+  "category": "social"
+ },
+ {
+  "name": "Upwork",
+  "url_template": "https://www.upwork.com/freelancers/~{u}",
+  "url_main": "https://www.upwork.com",
+  "category": "misc"
+ },
+ {
+  "name": "Venmo",
+  "url_template": "https://venmo.com/{u}",
+  "url_main": "https://venmo.com",
+  "category": "misc"
+ },
+ {
+  "name": "Vimeo",
+  "url_template": "https://vimeo.com/{u}",
+  "url_main": "https://vimeo.com",
+  "category": "video"
+ },
+ {
+  "name": "VK",
+  "url_template": "https://vk.com/{u}",
+  "url_main": "https://vk.com",
+  "category": "social"
+ },
+ {
+  "name": "Weibo",
+  "url_template": "https://weibo.com/{u}",
+  "url_main": "https://weibo.com",
+  "category": "social"
+ },
+ {
+  "name": "Wikipedia",
+  "url_template": "https://en.wikipedia.org/wiki/User:{u}",
+  "url_main": "https://en.wikipedia.org",
+  "category": "wiki"
+ },
+ {
+  "name": "WordPress",
+  "url_template": "https://{u}.wordpress.com",
+  "url_main": "https://wordpress.com",
+  "category": "writing"
+ },
+ {
+  "name": "X",
+  "url_template": "https://x.com/{u}",
+  "url_main": "https://x.com",
+  "category": "social"
+ },
+ {
+  "name": "Xbox",
+  "url_template": "https://www.xbox.com/en-US/play/user/{u}",
+  "url_main": "https://www.xbox.com",
+  "category": "gaming"
+ },
+ {
+  "name": "YouTube",
+  "url_template": "https://www.youtube.com/@{u}",
+  "url_main": "https://www.youtube.com",
+  "category": "video"
+ },
+ {
+  "name": "YouTubeUser",
+  "url_template": "https://www.youtube.com/user/{u}",
+  "url_main": "https://www.youtube.com",
+  "category": "video"
+ }
+]

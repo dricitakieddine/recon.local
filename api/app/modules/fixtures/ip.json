@@ -1,0 +1,8 @@
+[
+  {"source":"ip","category":"identity","label":"ip","value":"93.184.216.34","confidence":"verified"},
+  {"source":"ip","category":"identity","label":"version","value":"IPv4","confidence":"verified"},
+  {"source":"ip","category":"dns","label":"reverse DNS (PTR)","value":"example.com","confidence":"verified"},
+  {"source":"ip","category":"rdap","label":"name","value":"EXAMPLE-NET","confidence":"verified"},
+  {"source":"ip","category":"rdap","label":"country","value":"US","confidence":"verified"},
+  {"source":"ip","category":"port","label":"open ports (InternetDB)","value":"80, 443","confidence":"unverified","url":"https://internetdb.shodan.io/93.184.216.34"}
+]

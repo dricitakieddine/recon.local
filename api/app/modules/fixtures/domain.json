@@ -1,0 +1,10 @@
+[
+  {"source":"domain","category":"identity","label":"domain","value":"example.com","confidence":"verified"},
+  {"source":"domain","category":"dns","label":"A","value":"93.184.216.34","confidence":"verified"},
+  {"source":"domain","category":"dns","label":"MX","value":"10 mail.example.com","confidence":"verified"},
+  {"source":"domain","category":"dns","label":"NS","value":"a.iana-servers.net","confidence":"verified"},
+  {"source":"domain","category":"rdap","label":"event: registration","value":"1995-08-14T04:00:00Z","confidence":"verified"},
+  {"source":"domain","category":"ct","label":"cert example.com","value":"issuer=CN=R3 valid=2024-01-01..2024-04-01","url":"https://crt.sh","confidence":"verified"},
+  {"source":"domain","category":"wayback","label":"first snapshot","value":"19980206121500","url":"https://web.archive.org/web/19980206121500/example.com","confidence":"verified"},
+  {"source":"domain","category":"wayback","label":"last snapshot","value":"20240101000000","url":"https://web.archive.org/web/20240101000000/example.com","confidence":"verified"}
+]

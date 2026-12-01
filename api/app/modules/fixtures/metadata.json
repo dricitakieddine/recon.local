@@ -1,0 +1,8 @@
+[
+  {"source":"metadata","category":"identity","label":"url","value":"https://example.com","confidence":"verified"},
+  {"source":"metadata","category":"http","label":"status","value":"200","confidence":"verified"},
+  {"source":"metadata","category":"http-header","label":"server","value":"nginx","confidence":"verified"},
+  {"source":"metadata","category":"http-header","label":"content-type","value":"text/html; charset=UTF-8","confidence":"verified"},
+  {"source":"metadata","category":"tls","label":"subject","value":"CN=example.com","confidence":"verified"},
+  {"source":"metadata","category":"tls","label":"issuer","value":"CN=R3, O=Let's Encrypt, C=US","confidence":"verified"}
+]

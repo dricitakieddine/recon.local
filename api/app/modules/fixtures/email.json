@@ -1,0 +1,7 @@
+[
+  {"source":"email","category":"identity","label":"address","value":"example@example.com","confidence":"verified"},
+  {"source":"email","category":"dns","label":"MX","value":"10 mail.example.com","confidence":"verified"},
+  {"source":"email","category":"dns","label":"SPF","value":"v=spf1 include:_spf.example.com -all","confidence":"verified"},
+  {"source":"email","category":"dns","label":"DMARC","value":"v=DMARC1; p=reject; rua=mailto:dmarc@example.com","confidence":"verified"},
+  {"source":"email","category":"breach","label":"Have I Been Pwned (manual check)","value":"no keyless API; check manually — status unverified","url":"https://haveibeenpwned.com/","confidence":"unverified"}
+]

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recon-local"
+version = "1.0.0"
+description = "Mini, professional, self-hosted OSINT workspace."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.6",
+    "uvicorn[standard]==0.34.0",
+    "pydantic==2.10.4",
+    "sqlmodel==0.0.22",
+    "httpx==0.28.1",
+    "dnspython==2.7.0",
+    "phonenumbers==8.13.52",
+    "Pillow==11.1.0",
+    "python-multipart==0.0.20",
+    "aiosqlite==0.20.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.setuptools.packages.find]
+where = ["."]

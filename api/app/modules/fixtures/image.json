@@ -1,0 +1,8 @@
+[
+  {"source":"image","category":"identity","label":"source","value":"https://example.com/image.png","confidence":"verified"},
+  {"source":"image","category":"hash","label":"MD5","value":"d41d8cd98f00b204e9800998ecf8427e","confidence":"verified"},
+  {"source":"image","category":"hash","label":"SHA-256","value":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","confidence":"verified"},
+  {"source":"image","category":"image","label":"dimensions","value":"1x1","confidence":"verified"},
+  {"source":"image","category":"exif","label":"EXIF","value":"(no EXIF metadata)","confidence":"verified"},
+  {"source":"image","category":"reverse-image","label":"Google Lens","value":"open to search","url":"https://lens.google.com/uploadbyurl?url=https%3A%2F%2Fexample.com%2Fimage.png","confidence":"unverified"}
+]

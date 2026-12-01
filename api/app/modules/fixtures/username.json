@@ -1,0 +1,5 @@
+[
+  {"source":"username","category":"profile","label":"GitHub","value":"https://github.com/example","url":"https://github.com/example","confidence":"unverified","raw_ref":null},
+  {"source":"username","category":"profile","label":"Reddit","value":"https://www.reddit.com/user/example/","url":"https://www.reddit.com/user/example/","confidence":"unverified","raw_ref":null},
+  {"source":"username","category":"profile","label":"Keybase","value":"https://keybase.io/example","url":"https://keybase.io/example","confidence":"unverified","raw_ref":null}
+]

@@ -1,0 +1,7 @@
+[
+  {"source":"phone","category":"format","label":"E.164","value":"+12025550123","confidence":"verified"},
+  {"source":"phone","category":"validity","label":"valid","value":"true","confidence":"verified"},
+  {"source":"phone","category":"region","label":"region code","value":"US","confidence":"unverified"},
+  {"source":"phone","category":"carrier","label":"carrier (prefix-based)","value":"(unknown)","confidence":"unverified"},
+  {"source":"phone","category":"timezone","label":"timezone","value":"America/New_York","confidence":"unverified"}
+]

@@ -1,0 +1,35 @@
+// Browser only ever talks to our backend; all outbound requests happen server-side in FastAPI.
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+export async function apiGet<T>(path: string): Promise<T> {
+  const res = await fetch(API_BASE + path, { headers: { Accept: "application/json" } });
+  if (!res.ok) throw new Error(`GET ${path} -> ${res.status}`);
+  return res.json();
+}
+
+export async function apiSend<T>(path: string, method: string, body?: unknown): Promise<T> {
+  const res = await fetch(API_BASE + path, {
+    method,
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let detail = "";
+    try { detail = JSON.stringify(await res.json()); } catch { /* ignore */ }
+    throw new Error(`${method} ${path} -> ${res.status} ${detail}`);
+  }
+  return res.json();
+}
+
+export const apiPost = <T>(p: string, b?: unknown) => apiSend<T>(p, "POST", b);
+export const apiPatch = <T>(p: string, b?: unknown) => apiSend<T>(p, "PATCH", b);
+export const apiDelete = <T>(p: string) => apiSend<T>(p, "DELETE");
+
+/** Build an SSE URL for /api/search. */
+export function searchStreamUrl(value: string, type?: string, modules?: string[]): string {
+  const u = new URL(API_BASE + "/api/search");
+  u.searchParams.set("value", value);
+  if (type) u.searchParams.set("type", type);
+  if (modules && modules.length) u.searchParams.set("modules", modules.join(","));
+  return u.toString();
+}

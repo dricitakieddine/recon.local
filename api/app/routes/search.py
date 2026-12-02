@@ -125,14 +125,14 @@ async def search_aggregate(body: SearchBody) -> dict:
 
 # ---- global kill switch ---------------------------------------------------
 @router.post("/kill")
-def kill() -> dict:
+async def kill() -> dict:
     runner = get_runner()
     cancelled = runner.kill()
     return {"kill_engaged": True, "cancelled": cancelled, "active": runner.active_count}
 
 
 @router.post("/kill/reset")
-def kill_reset() -> dict:
+async def kill_reset() -> dict:
     runner = get_runner()
     runner.reset_kill()
     return {"kill_engaged": False}

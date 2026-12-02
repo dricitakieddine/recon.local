@@ -1,6 +1,5 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Star } from "lucide-react";
 import { Finding } from "@/lib/types";
 import { CopyButton } from "@/components/copy-button";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +29,6 @@ export interface FindingTableProps {
   findings: Finding[];
   /** optional render prop for an extra actions cell (e.g. add-to-case, star) */
   renderActions?: (f: Finding, index: number) => React.ReactNode;
-  starred?: boolean;
 }
 
 export function FindingTable({ findings, renderActions }: FindingTableProps) {

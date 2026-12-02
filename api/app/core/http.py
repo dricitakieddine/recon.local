@@ -12,6 +12,8 @@ Cross-cutting concerns applied to all module traffic:
 """
 from __future__ import annotations
 
+import asyncio
+
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlsplit
@@ -150,17 +152,20 @@ async def fetch(
     client = await get_client()
 
     try:
-        resp = await client.request(
-            method,
-            url,
-            params=params,
-            headers=headers,
-            content=data if isinstance(data, (bytes, str)) else None,
-            data=data if isinstance(data, dict) else None,
-            json=json_body,
-            timeout=timeout,
+        resp = await asyncio.wait_for(
+            client.request(
+                method,
+                url,
+                params=params,
+                headers=headers,
+                content=data if isinstance(data, (bytes, str)) else None,
+                data=data if isinstance(data, dict) else None,
+                json=json_body,
+                timeout=timeout,
+            ),
+            timeout=timeout + 2.0,
         )
-    except httpx.TimeoutException:
+    except (asyncio.TimeoutError, httpx.TimeoutException):
         return FetchResult(ok=False, url=url, error="request timed out", error_kind="timeout")
     except httpx.HTTPError as exc:
         return FetchResult(ok=False, url=url, error=f"http error: {exc}", error_kind="http")

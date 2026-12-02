@@ -15,35 +15,44 @@ _resolver = None
 
 
 def _get_resolver():  # noqa: ANN202
+    """Never raises. Falls back to public resolvers if /etc/resolv.conf is missing."""
     global _resolver
-    if _resolver is None and _HAVE_DNS:
+    if _resolver is not None:
+        return _resolver
+    if not _HAVE_DNS:
+        return None
+    try:
         r = dns.asyncresolver.Resolver()
-        r.lifetime = 5.0
-        r.timeout = 5.0
-        _resolver = r
-    return _resolver
+    except Exception:  # noqa: BLE001 - no /etc/resolv.conf etc.
+        r = dns.asyncresolver.Resolver(configure=False)
+        r.nameservers = ["1.1.1.1", "8.8.8.8", "9.9.9.9"]
+    r.lifetime = 5.0
+    r.timeout = 5.0
+    _resolver = r
+    return r
 
 
 async def resolve(name: str, rdtype: str, *, timeout: float = 5.0) -> list[str]:
     """Return string records for ``name``/``rdtype``; [] on NXDOMAIN/timeout/error."""
-    if not _HAVE_DNS:
-        return await _resolve_stdlib(name, rdtype)
-    r = _get_resolver()
-    try:
-        answer = await asyncio.wait_for(r.resolve(name, rdtype), timeout=timeout)
-    except Exception:  # noqa: BLE001
-        return []
-    out: list[str] = []
-    for rdata in answer:
-        out.append(_format_rdata(rdtype, rdata))
-    return out
+    r = _get_resolver() if _HAVE_DNS else None
+    if r is not None:
+        try:
+            answer = await asyncio.wait_for(r.resolve(name, rdtype), timeout=timeout)
+            out = [_format_rdata(rdtype, rdata) for rdata in answer]
+            if out:
+                return out
+        except Exception:  # noqa: BLE001
+            pass
+    # stdlib fallback (A/AAAA); other record types -> []
+    return await _resolve_stdlib(name, rdtype)
 
 
 def _format_rdata(rdtype: str, rdata) -> str:  # noqa: ANN001
     rt = rdtype.upper()
     try:
         if rt == "MX":
-            return f"{rdata.preference} {rdata.exchange.to_text().rstrip('.')}"
+            exch = rdata.exchange.to_text()
+            return f"{rdata.preference} {exch}".rstrip()
         if rt in ("NS", "CNAME", "PTR"):
             return rdata.to_text().rstrip(".")
         if rt == "SOA":

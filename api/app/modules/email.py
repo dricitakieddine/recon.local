@@ -42,15 +42,22 @@ class EmailModule(Module):
 
         # --- MX -------------------------------------------------------------
         mx = await dnsutil.mx(domain)
-        if mx:
-            for rec in sorted(mx):
-                host = rec.split(" ", 1)[-1].strip()
+        def _host(rec: str) -> str:
+            parts = rec.split(" ", 1)
+            return parts[-1].strip().rstrip(".") if len(parts) > 1 else ""
+        real_mx = [r for r in mx if _host(r) and _host(r) != "."]
+        # RFC7505 null MX ("0 .") explicitly means no mail
+        null_mx = any(_host(r) == "." or r.strip() in ("0", "0 .") for r in mx)
+        if real_mx:
+            for rec in sorted(real_mx):
+                host = _host(rec)
                 findings.append(self.finding(
                     category="dns", label="MX", value=rec, confidence="verified",
                     url=f"https://{host}" if host else None))
         else:
             findings.append(self.finding(
-                category="dns", label="MX", value="(no MX records; mail likely rejected)",
+                category="dns", label="MX",
+                value="(null MX; no mail)" if null_mx else "(no MX records; mail likely rejected)",
                 confidence="verified"))
 
         # --- SPF ------------------------------------------------------------

@@ -22,6 +22,7 @@ def _jloads(s: str | None, default: Any) -> Any:
 
 
 class Case(SQLModel, table=True):
+    __tablename__ = "cases"
     id: int | None = Field(default=None, primary_key=True)
     title: str = Field(default="Untitled case", index=True)
     query: str = Field(default="")
@@ -37,8 +38,9 @@ class Case(SQLModel, table=True):
 
 
 class StoredFinding(SQLModel, table=True):
+    __tablename__ = "stored_finding"
     id: int | None = Field(default=None, primary_key=True)
-    case_id: int = Field(foreign_key="case.id", index=True)
+    case_id: int = Field(foreign_key="cases.id", index=True)
     source: str = Field(default="", index=True)
     category: str = Field(default="misc", index=True)
     label: str = Field(default="")
@@ -76,6 +78,7 @@ class StoredFinding(SQLModel, table=True):
 
 
 class RawFetch(SQLModel, table=True):
+    __tablename__ = "raw_fetch"
     id: int | None = Field(default=None, primary_key=True)
     module: str = Field(default="", index=True)
     url: str = Field(default="")
@@ -108,11 +111,13 @@ class RawFetch(SQLModel, table=True):
 
 
 class ModuleState(SQLModel, table=True):
+    __tablename__ = "module_state"
     key: str = Field(primary_key=True)
     enabled: bool = Field(default=True)
     note: str = Field(default="")
 
 
 class AppSetting(SQLModel, table=True):
+    __tablename__ = "app_setting"
     key: str = Field(primary_key=True)
     value: str = Field(default="")

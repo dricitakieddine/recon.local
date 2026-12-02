@@ -27,3 +27,5 @@ data/recon.db
 logs/
 *.log
 nohup.out
+.env*
+!.env.example

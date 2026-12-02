@@ -4,6 +4,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core import state
@@ -41,6 +42,19 @@ def create_app() -> FastAPI:
     )
 
     import os
+
+    # --- shared-secret gate for public deploy (no-op when APP_TOKEN unset) ---
+    app_token = os.environ.get("APP_TOKEN") or None
+
+    @app.middleware("http")
+    async def token_gate(request, call_next):  # noqa: ANN001
+        if app_token and request.url.path.startswith("/api/") and request.url.path != "/api/health":
+            auth = request.headers.get("authorization", "")
+            # accept Bearer header OR ?token= (EventSource/SSE can't set headers)
+            query_token = request.query_params.get("token", "")
+            if auth != f"Bearer {app_token}" and query_token != app_token:
+                return JSONResponse({"detail": "unauthorized"}, status_code=401)
+        return await call_next(request)
 
     # local-only service; browser talks only to this backend.
     # allow http://localhost:3000 + http://127.0.0.1:3000 + the cloudflared tunnel origin;
@@ -90,10 +104,16 @@ app = create_app()
 
 
 def run() -> None:  # console entry
+    import os
+
     import uvicorn
 
-    s = AppSettings.from_env()
-    uvicorn.run("app.main:app", host=s.host, port=s.port, log_level="info")
+    uvicorn.run(
+        "app.main:app",
+        host=os.environ.get("HOST", os.environ.get("RECON_HOST", "127.0.0.1")),
+        port=int(os.environ.get("PORT", os.environ.get("RECON_PORT", "8000"))),
+        proxy_headers=True, forwarded_allow_ips="*", log_level="info",
+    )
 
 
 if __name__ == "__main__":

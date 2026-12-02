@@ -7,8 +7,25 @@ const RAW_BASE =
 
 export const API_BASE = String(RAW_BASE).replace(/\/$/, "");
 
+// shared-secret (optional). localStorage key overrides build-time NEXT_PUBLIC_APP_TOKEN.
+const STORAGE_KEY = "recon.appToken";
+export function getToken(): string {
+  if (typeof window !== "undefined") {
+    const t = window.localStorage.getItem(STORAGE_KEY);
+    if (t) return t;
+  }
+  return process.env.NEXT_PUBLIC_APP_TOKEN || "";
+}
+export function setToken(t: string): void {
+  if (typeof window !== "undefined") window.localStorage.setItem(STORAGE_KEY, t);
+}
+function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const tok = getToken();
+  return tok ? { ...extra, Authorization: `Bearer ${tok}` } : extra;
+}
+
 export async function apiGet<T>(path: string): Promise<T> {
-  const res = await fetch(API_BASE + path, { headers: { Accept: "application/json" } });
+  const res = await fetch(API_BASE + path, { headers: authHeaders({ Accept: "application/json" }) });
   if (!res.ok) throw new Error(`GET ${path} -> ${res.status}`);
   return res.json();
 }
@@ -16,7 +33,7 @@ export async function apiGet<T>(path: string): Promise<T> {
 export async function apiSend<T>(path: string, method: string, body?: unknown): Promise<T> {
   const res = await fetch(API_BASE + path, {
     method,
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: authHeaders({ "Content-Type": "application/json", Accept: "application/json" }),
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!res.ok) {
@@ -38,5 +55,7 @@ export function searchStreamUrl(value: string, type?: string, modules?: string[]
   u.searchParams.set("value", value);
   if (type) u.searchParams.set("type", type);
   if (modules && modules.length) u.searchParams.set("modules", modules.join(","));
+  const tok = getToken();
+  if (tok) u.searchParams.set("token", tok);
   return u.toString();
 }

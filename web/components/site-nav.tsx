@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { KillSwitch } from "@/components/kill-switch";
+import { UnlockButton } from "@/components/unlock";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -36,6 +37,7 @@ export function SiteNav() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
+          <UnlockButton />
           <KillSwitch />
           <ThemeToggle />
         </div>

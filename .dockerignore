@@ -1,0 +1,19 @@
+**/node_modules
+**/.next
+**/.venv
+venv
+.git
+**/.env*
+**/.env.local
+**/.env
+**/logs
+logs
+**/*.db
+**/*.db-*
+data
+**/__pycache__
+**/.pytest_cache
+docs
+FIXES.md
+# keep .env.example / .gitkeep if ever copied
+!.env.example

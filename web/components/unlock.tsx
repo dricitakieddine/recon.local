@@ -6,9 +6,10 @@ import { Input } from "@/components/ui/input";
 import { getToken, setToken } from "@/lib/api";
 
 export function UnlockButton() {
-  const [open, setOpen] = useState(false);
-  const [v, setV] = useState("");
   const has = !!getToken();
+  // auto-open the unlock prompt when no token is present (e.g. 401 on protected routes)
+  const [open, setOpen] = useState(!has);
+  const [v, setV] = useState("");
   return (
     <span className="relative">
       <Button variant="ghost" size="icon" title={has ? "token set; change" : "unlock (APP_TOKEN)"} aria-label="unlock" onClick={() => setOpen((o) => !o)}>

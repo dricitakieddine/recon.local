@@ -265,3 +265,32 @@ web/                    # Next.js 14 app; components/ui (shadcn); app/(pages); l
   Dockerfile
 docker-compose.yml .env.example Makefile LIMITS.md README.md
 ```
+
+---
+
+## Live demo
+
+A **temporary Cloudflare quick-tunnel** exposes the local stack publicly (no auth!):
+
+- **URL:** https://coaching-parameter-homeland-opposite.trycloudflare.com
+- **Health:** https://coaching-parameter-homeland-opposite.trycloudflare.com/api/health  (HTTP 200, 7 modules)
+- Single origin: UI at `/`, API proxied same-origin at `/api/*` (Next rewrite). No second tunnel, no CORS pain.
+
+**This link dies when `cloudflared` / `scripts/dev.sh` stops.** It is a throwaway demo, **not** a hosted service, and **recon.local is no-auth + local-first** — do not paste anything sensitive into a public tunnel.
+
+### Bring the stack back up (incl. a fresh tunnel) after reboot
+
+```bash
+cd ~/recon.local
+. .venv/bin/activate                 # backend env (root .venv)
+./scripts/dev.sh &                   # api :8000 + next dev :3000  -> ./logs/
+cloudflared tunnel --url http://127.0.0.1:3000 > logs/tunnel.log 2>&1 &
+sleep 15
+grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' logs/tunnel.log | head -1   # fresh public URL
+```
+
+### Local-only (no public exposure)
+
+```bash
+cd ~/recon.local && ./scripts/dev.sh     # http://127.0.0.1:3000  (api http://127.0.0.1:8000)
+```

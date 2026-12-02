@@ -65,7 +65,7 @@ class EmailModule(Module):
         spf = [t for t in txts if t.lower().startswith("v=spf1")]
         if spf:
             for rec in spf:
-                findings.append(self.finding(category="dns", label="SPF", value=rec, confidence="verified"))
+                findings.append(self.finding(category="dns", label="SPF", value=rec, confidence="verified", url=f"https://dns.google/resolve?name={domain}&type=TXT"))
         else:
             findings.append(self.finding(category="dns", label="SPF", value="(no SPF record)", confidence="verified"))
 
@@ -74,7 +74,7 @@ class EmailModule(Module):
         dmarc = [t for t in dmarc_txts if t.lower().startswith("v=dmarc1")]
         if dmarc:
             for rec in dmarc:
-                findings.append(self.finding(category="dns", label="DMARC", value=rec, confidence="verified"))
+                findings.append(self.finding(category="dns", label="DMARC", value=rec, confidence="verified", url=f"https://dns.google/resolve?name=_dmarc.{domain}&type=TXT"))
         else:
             findings.append(self.finding(category="dns", label="DMARC", value="(no DMARC record)", confidence="verified"))
 

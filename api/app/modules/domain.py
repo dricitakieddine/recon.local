@@ -103,8 +103,9 @@ class DomainModule(Module):
         for (label, _), recs in zip(tasks.items(), results):
             if isinstance(recs, Exception):
                 continue
+            dns_src = f"https://dns.google/resolve?name={domain}&type={label}"
             for rec in recs or []:
-                out.append(self.finding(category="dns", label=label, value=rec, confidence="verified"))
+                out.append(self.finding(category="dns", label=label, value=rec, confidence="verified", url=dns_src))
         return out
 
     # -- crt.sh -------------------------------------------------------------

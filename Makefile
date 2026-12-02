@@ -15,20 +15,17 @@ API_PY = $(API_VENV)/bin/python
 WEB = web
 
 dev:
-	@echo "starting api on 127.0.0.1:8000 and web on 127.0.0.1:3000"
-	@(cd api && ../$(API_PY) -m uvicorn app.main:app --host 127.0.0.1 --port 8000 & echo $$! > /tmp/recon-api.pid)
-	@(cd web && npm run dev -- --hostname 127.0.0.1 --port 3000 & echo $$! > /tmp/recon-web.pid)
-	@echo "api: http://127.0.0.1:8000/docs  web: http://127.0.0.1:3000  (ctrl-c + make kill to stop)"
+	@./scripts/dev.sh
 
 kill:
 	@-kill `cat /tmp/recon-api.pid 2>/dev/null` 2>/dev/null || true
 	@-kill `cat /tmp/recon-web.pid 2>/dev/null` 2>/dev/null || true
 
 test:
-	cd api && . .venv/bin/activate && pytest
+	cd api && PYBIN=$$(if [ -x ../.venv/bin/python ]; then echo ../.venv/bin/python; elif [ -x .venv/bin/python ]; then echo .venv/bin/python; else command -v python; fi); $$PYBIN -m pytest
 
 seed:
-	cd api && . .venv/bin/activate && python -m app.data.seed
+	cd api && PYBIN=$$(if [ -x ../.venv/bin/python ]; then echo ../.venv/bin/python; elif [ -x .venv/bin/python ]; then echo .venv/bin/python; else command -v python; fi); $$PYBIN -m app.data.seed
 
 up:
 	docker compose up --build

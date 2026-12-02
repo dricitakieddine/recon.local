@@ -1,5 +1,8 @@
 # recon.local
 
+> **Running on Termux/Android (no Docker)?** → see **[Termux-native](#termux-native-android-no-docker)** below; that's the primary path on this box. Docker is optional. **Build fixes discovered here are in [`FIXES.md`](FIXES.md).**
+
+
 A **mini, professional, self-hosted OSINT workspace**. Type a selector (username · email · domain · IP · phone · image · URL), get aggregated results from **free, keyless public sources**, and save everything into a **case file** you can export as JSON, CSV, or a printable HTML report (browser print → PDF).
 
 - **Single operator. No auth. Binds `127.0.0.1`.**
@@ -22,7 +25,41 @@ A **mini, professional, self-hosted OSINT workspace**. Type a selector (username
 
 ---
 
-## Quickstart (docker compose)
+## Termux-native (Android, no Docker)
+
+```bash
+# 1. system deps
+pkg update
+pkg install -y nodejs-lts python git gh cloudflared jq rust
+pkg install -y python-pillow libjpeg-turbo libpng zlib     # Pillow on Android
+
+cd ~/recon.local
+
+# 2. backend env (root .venv) — pinned requirements.txt
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+#   On Android if pydantic-core/Pillow can't fetch a wheel, `pkg install rust`, then:
+#   pip install maturin typing_extensions && pip install -r requirements.txt --no-build-isolation
+
+# 3. frontend
+cd web && npm install && cd ..
+
+# 4. run both (traps SIGINT, logs to ./logs/)
+./scripts/dev.sh
+#   web  http://127.0.0.1:3000
+#   api  http://127.0.0.1:8000   docs /docs   health /api/health
+```
+
+- **Next14 on Android needs SWC-WASM**, applied automatically by `scripts/dev.sh` → `scripts/patch-next-swc.sh`
+  (`@next/swc-wasm-nodejs@14.2.33` + `experimental.useWasmBinary`). `npx tsc --noEmit` · `npm run lint` · `npx next build` all exit 0.
+- Frontend API base: **`NEXT_PUBLIC_API_BASE`** (default `http://127.0.0.1:8000`, `""`=same-origin via Next `/api` rewrite).
+- `make test` runs the pytest suite (uses `.venv` or `api/.venv`).
+
+---
+
+## Quickstart (docker compose, optional)
+
 
 ```bash
 cp .env.example .env          # optional; no keys needed

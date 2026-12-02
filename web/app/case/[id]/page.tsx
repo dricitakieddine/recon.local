@@ -11,10 +11,10 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ConfidenceDot } from "@/components/finding-table";
 import { CopyButton } from "@/components/copy-button";
-import { apiDelete, apiGet, apiPatch } from "@/lib/api";
+import { apiDelete, apiGet, apiPatch, API_BASE } from "@/lib/api";
 import { CaseInfo, StoredFinding } from "@/lib/types";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
 
 export default function CasePage() {
   const params = useParams();
@@ -22,8 +22,7 @@ export default function CasePage() {
   const [data, setData] = useState<CaseInfo | null>(null);
   const [notes, setNotes] = useState("");
   const [notesDirty, setNotesDirty] = useState(false);
-  const [tagInput, setTagInput] = useState("");
-  const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(true);
 
   async function load() {
     setLoading(true);
@@ -77,9 +76,9 @@ export default function CasePage() {
         <span className="mono text-xs text-muted-foreground">{data.query}</span>
         <span className="text-xs text-muted-foreground">{findings.length} findings · {starred.length} starred</span>
         <div className="ml-auto flex items-center gap-1">
-          <a href={`${API}/api/cases/${id}/export.json`} download><Button variant="outline" size="sm" className="gap-1.5"><Download className="h-3.5 w-3.5" />JSON</Button></a>
-          <a href={`${API}/api/cases/${id}/export.csv`} download><Button variant="outline" size="sm" className="gap-1.5"><Download className="h-3.5 w-3.5" />CSV</Button></a>
-          <a href={`${API}/api/cases/${id}/export.html`} target="_blank" rel="noreferrer"><Button variant="outline" size="sm" className="gap-1.5"><Download className="h-3.5 w-3.5" />HTML / print→PDF</Button></a>
+          <a href={`${API_BASE}/api/cases/${id}/export.json`} download><Button variant="outline" size="sm" className="gap-1.5"><Download className="h-3.5 w-3.5" />JSON</Button></a>
+          <a href={`${API_BASE}/api/cases/${id}/export.csv`} download><Button variant="outline" size="sm" className="gap-1.5"><Download className="h-3.5 w-3.5" />CSV</Button></a>
+          <a href={`${API_BASE}/api/cases/${id}/export.html`} target="_blank" rel="noreferrer"><Button variant="outline" size="sm" className="gap-1.5"><Download className="h-3.5 w-3.5" />HTML / print→PDF</Button></a>
         </div>
       </div>
 
@@ -100,7 +99,7 @@ export default function CasePage() {
                     <h2 className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       {cat} <span className="mono">{fs.length}</span>
                     </h2>
-                    <FindingRows findings={fs} onPatch={patchFinding} onDelete={delFinding} tagInput={tagInput} setTagInput={setTagInput} />
+                    <FindingRows findings={fs} onPatch={patchFinding} onDelete={delFinding} />
                   </section>
                 ))}
             </TabsContent>
@@ -118,7 +117,7 @@ export default function CasePage() {
             </TabsContent>
 
             <TabsContent value="starred">
-              <FindingRows findings={starred} onPatch={patchFinding} onDelete={delFinding} tagInput={tagInput} setTagInput={setTagInput} />
+              <FindingRows findings={starred} onPatch={patchFinding} onDelete={delFinding} />
             </TabsContent>
           </Tabs>
         </div>
@@ -136,12 +135,10 @@ export default function CasePage() {
   );
 }
 
-function FindingRows({ findings, onPatch, onDelete, tagInput, setTagInput }: {
+function FindingRows({ findings, onPatch, onDelete }: {
   findings: StoredFinding[];
   onPatch: (id: number, patch: Partial<StoredFinding>) => void;
   onDelete: (id: number) => void;
-  tagInput: string;
-  setTagInput: (s: string) => void;
 }) {
   if (findings.length === 0) return <p className="rounded border border-border bg-muted px-3 py-4 text-center text-xs text-muted-foreground">none</p>;
   return (

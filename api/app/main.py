@@ -40,9 +40,20 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    import os
+
+    # local-only service; browser talks only to this backend.
+    # allow http://localhost:3000 + http://127.0.0.1:3000 + the cloudflared tunnel origin;
+    # same-origin /api rewrites don't need CORS. Extra origins via RECON_CORS_ORIGINS (comma-sep).
+    default_origins = [
+        "http://localhost:3000", "http://127.0.0.1:3000",
+        "http://localhost:8000", "http://127.0.0.1:8000",
+    ]
+    extra = [o.strip() for o in os.environ.get("RECON_CORS_ORIGINS", "").split(",") if o.strip()]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],   # local-only service; browser talks only to this backend
+        allow_origins=default_origins + extra,
+        allow_origin_regex=r"https://.*\.trycloudflare\.com",
         allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],

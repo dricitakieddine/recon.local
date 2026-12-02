@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
 import { apiGet, apiPost } from "@/lib/api";
 import { ModuleInfo } from "@/lib/types";
 

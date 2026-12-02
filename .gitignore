@@ -22,3 +22,8 @@ data/recon.db
 .vscode/
 .idea/
 .DS_Store
+
+# runtime logs + nohup
+logs/
+*.log
+nohup.out

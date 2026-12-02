@@ -1,5 +1,11 @@
 // Browser only ever talks to our backend; all outbound requests happen server-side in FastAPI.
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+// NEXT_PUBLIC_API_BASE: default http://127.0.0.1:8000; set "" to use same-origin /api (Next rewrites -> backend).
+const RAW_BASE =
+  process.env.NEXT_PUBLIC_API_BASE ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  "http://127.0.0.1:8000";
+
+export const API_BASE = String(RAW_BASE).replace(/\/$/, "");
 
 export async function apiGet<T>(path: string): Promise<T> {
   const res = await fetch(API_BASE + path, { headers: { Accept: "application/json" } });
@@ -25,9 +31,10 @@ export const apiPost = <T>(p: string, b?: unknown) => apiSend<T>(p, "POST", b);
 export const apiPatch = <T>(p: string, b?: unknown) => apiSend<T>(p, "PATCH", b);
 export const apiDelete = <T>(p: string) => apiSend<T>(p, "DELETE");
 
-/** Build an SSE URL for /api/search. */
+/** Build an SSE URL for /api/search. Same-origin (relative) when API_BASE is "". */
 export function searchStreamUrl(value: string, type?: string, modules?: string[]): string {
-  const u = new URL(API_BASE + "/api/search");
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const u = new URL(API_BASE + "/api/search", API_BASE ? undefined : origin);
   u.searchParams.set("value", value);
   if (type) u.searchParams.set("type", type);
   if (modules && modules.length) u.searchParams.set("modules", modules.join(","));

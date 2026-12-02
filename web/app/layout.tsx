@@ -27,7 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <SiteNav />
             <main className="flex-1">{children}</main>
             <footer className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-              recon.local · self-hosted · keyless sources · no auth · 127.0.0.1 · OSINT output may be incomplete or wrong; verify before acting.
+              recon.local · self-hosted · keyless sources · no auth · OSINT output may be incomplete or wrong; verify before acting.
             </footer>
           </div>
         </TooltipProvider>

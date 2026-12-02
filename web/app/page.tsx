@@ -9,7 +9,7 @@ import { FindingTable } from "@/components/finding-table";
 import { ModuleSkeleton } from "@/components/skeleton-loader";
 import { AddToCase } from "@/components/add-to-case";
 import { KeyboardNav } from "@/components/keyboard-nav";
-import { apiGet, searchStreamUrl } from "@/lib/api";
+import { apiGet, apiPost, searchStreamUrl } from "@/lib/api";
 import { Finding, ModuleInfo, ModuleStatus, SelectorType } from "@/lib/types";
 
 const SELECTOR_TYPES: SelectorType[] = ["username", "email", "domain", "ip", "phone", "image", "url"];
@@ -74,7 +74,7 @@ export default function SearchPage() {
     esRef.current?.close();
     esRef.current = null;
     setRunning(false);
-    fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/kill`, { method: "POST" }).catch(() => {});
+    apiPost("/api/kill").catch(() => {});
   }
 
   function run() {

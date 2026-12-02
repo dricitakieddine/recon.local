@@ -13,7 +13,9 @@ ENV NEXT_PUBLIC_API_BASE=$NEXT_PUBLIC_API_BASE \
     NEXT_TELEMETRY_DISABLED=1 \
     NODE_OPTIONS=--max-old-space-size=460
 # native linux SWC (glibc), NOT the musl/android/wasm variants
-RUN npm i @next/swc-linux-x64-gnu@14.2.33 && npx next build
+# derive SWC version from next itself so it can never drift. next@14.2.35 pins
+# @next/swc-*@14.2.33 (NOT 14.2.35) -> read next's own optionalDependencies, fallback to version.
+RUN npm i "@next/swc-linux-x64-gnu@$(node -p "require('next/package.json').optionalDependencies['@next/swc-linux-x64-gnu'] || require('next/package.json').version")" && npx next build
 
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \

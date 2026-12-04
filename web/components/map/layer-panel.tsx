@@ -79,7 +79,7 @@ function ProviderRow({ status }: { status: any }) {
     <div className="flex items-center justify-between gap-2 px-2 py-1 rounded border border-border/60 bg-card/80 backdrop-blur">
       <div className="flex items-center gap-2 min-w-0">
         <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
-        <span className="font-mono text-[9px] uppercase tracking-[0.08em] {color}">{status.name}</span>
+        <span className={`font-mono text-[9px] uppercase tracking-[0.08em] ${color}`}>{status.name}</span>
       </div>
       <span className="font-mono text-[9px] text-muted-foreground">{count}</span>
     </div>

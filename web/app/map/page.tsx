@@ -16,7 +16,7 @@
 export const dynamic = "force-dynamic";
 
 import { useEffect, useState, useCallback, useRef } from "react";
-import { Search, RefreshCw, Crosshair, Maximize, Minimize, Compass, Share2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, RefreshCw, Crosshair, Maximize, Minimize, Compass, Share2, ChevronLeft } from "lucide-react";
 import { useMap } from "@/components/map/map-context";
 import { MapProvider } from "@/components/map/map-context";
 import { LayerPanel } from "@/components/map/layer-panel";
@@ -38,17 +38,6 @@ interface MapMarker {
 }
 
 const LAYER_ORDER: string[] = ["aviation", "maritime", "satellites", "cameras", "weather", "incidents"];
-
-function formatRelative(ts: number | null): string {
-  if (!ts) return "never";
-  const now = Date.now();
-  const sec = Math.floor((now - ts) / 1000);
-  if (sec < 60) return `${sec}s ago`;
-  const min = Math.floor(sec / 60);
-  if (min < 60) return `${min}m ago`;
-  const h = Math.floor(min / 60);
-  return `${h}h ago`;
-}
 
 function statusColor(healthy: boolean | null, count: number): string {
   if (healthy === false) return "text-red-400";
@@ -119,7 +108,7 @@ function EntityDetail({ entity, onClose }: { entity: MapMarker; onClose: () => v
 }
 
 function MapPageInner() {
-  const { map, isReady, flyTo, addMarkers, clearMarkers, layers, setLayerVisibility, selectedEntity, setSelectedEntity, highlightEntity } = useMap();
+  const { map, isReady, flyTo, addMarkers, layers, setLayerVisibility, selectedEntity, setSelectedEntity, highlightEntity } = useMap();
   const [searchQuery, setSearchQuery] = useState("");
   const [fullscreen, setFullscreen] = useState(false);
   const [isSearching, setIsSearching] = useState(false);

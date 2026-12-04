@@ -1,0 +1,136 @@
+name: Security
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: '0 3 * * 1'  # Weekly Monday 3 AM
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  backend-security:
+    name: Backend Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        working-directory: api
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install bandit[toml] safety pip-audit semgrep
+      - name: Bandit (Python SAST)
+        working-directory: api
+        run: bandit -r app -f json -o bandit-report.json || true
+      - name: Upload Bandit results
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: api/bandit-report.json
+          category: bandit
+      - name: Safety (dependency vulnerabilities)
+        working-directory: api
+        run: |
+          safety check --json --output safety-report.json || true
+          cat safety-report.json
+      - name: pip-audit
+        working-directory: api
+        run: pip-audit --format=json --output=pip-audit-report.json || true
+      - name: Semgrep (Python rules)
+        working-directory: api
+        run: semgrep --config=auto --json=semgrep-report.json app/ || true
+      - name: Upload Semgrep results
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: api/semgrep-report.json
+          category: semgrep
+
+  frontend-security:
+    name: Frontend Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci
+      - name: npm audit
+        working-directory: web
+        run: npm audit --json > npm-audit-report.json || true
+      - name: Upload npm audit results
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: web/npm-audit-report.json
+          category: npm-audit
+      - name: ESLint security plugin
+        working-directory: web
+        run: npx eslint --ext .ts,.tsx --format=json --output-file=eslint-report.json app/ || true
+
+  container-security:
+    name: Container Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        working-directory: api
+        run: docker build -t veylsint-api:test .
+      - name: Build Web image
+        working-directory: web
+        run: docker build -t veylsint-web:test .
+      - name: Trivy vulnerability scan (API)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: veylsint-api:test
+          format: sarif
+          output: trivy-api.sarif
+          severity: HIGH,CRITICAL
+      - name: Trivy vulnerability scan (Web)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: veylsint-web:test
+          format: sarif
+          output: trivy-web.sarif
+          severity: HIGH,CRITICAL
+      - name: Upload Trivy results (API)
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: trivy-api.sarif
+          category: trivy-api
+      - name: Upload Trivy results (Web)
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: trivy-web.sarif
+          category: trivy-web
+
+  secrets-scan:
+    name: Secret Scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: TruffleHog
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: main
+          head: HEAD
+      - name: GitLeaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -6,6 +6,7 @@ import asyncio
 from .ratelimit import RateLimiter
 from .registry import ToolRegistry
 from .settings import AppSettings
+from .security import ApiKeyConfig
 
 settings: AppSettings = AppSettings.from_env()
 
@@ -21,6 +22,9 @@ registry = ToolRegistry()
 # global kill switch: when set, no new outbound requests start and in-flight
 # module tasks are cancelled by the runner.
 kill_event: asyncio.Event = asyncio.Event()
+
+# API keys (server-side only, never exposed to frontend)
+api_keys: ApiKeyConfig = ApiKeyConfig.from_env()
 
 
 def load_registry() -> None:

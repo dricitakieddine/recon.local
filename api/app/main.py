@@ -13,6 +13,13 @@ from app.core.http import close_client
 from app.core.runner import get_runner
 from app.core.settings import AppSettings
 from app.core.settings_store import load_persisted
+from app.core.security import (
+    apply_security_middleware,
+    SECURITY_HEADERS,
+    ApiKeyConfig,
+    ALLOWED_HOSTS,
+    validate_outbound_url,
+)
 from app.routes import cases, exports, image, modules, raw, search, settings as settings_route
 
 API_VERSION = "1.0.0"
@@ -75,6 +82,9 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    # Apply security middleware (rate limiting, validation, security headers)
+    apply_security_middleware(app, state.settings)
+
     app.include_router(modules.router)
     app.include_router(search.router)
     app.include_router(cases.router)
@@ -98,6 +108,32 @@ def create_app() -> FastAPI:
     @app.get("/", tags=["system"])
     def root() -> dict:
         return {"service": "veylsint", "brand": "VEYLSINT", "docs": "/docs", "health": "/api/health"}
+
+    @app.get("/api/security/status", tags=["system"])
+    def security_status() -> dict:
+        """Publicly safe security configuration (no secret values)."""
+        keys = state.api_keys
+        return {
+            "cors_origins_configured": bool(
+                os.environ.get("RECON_CORS_ORIGINS", "")
+            ),
+            "app_token_configured": bool(os.environ.get("APP_TOKEN")),
+            "rate_limiting": {
+                "per_host_per_sec": state.settings.rate_per_host,
+                "per_host_burst": state.settings.rate_burst,
+                "global_per_sec": state.settings.global_rate,
+                "global_burst": state.settings.global_burst,
+            },
+            "cache": {
+                "enabled": state.settings.cache_enabled,
+                "ttl": state.settings.cache_ttl,
+            },
+            "providers_configured": keys.to_public_dict(),
+            "ssrf_allowlist_size": len(ALLOWED_HOSTS),
+            "security_headers": list(SECURITY_HEADERS.keys()),
+            "stub_mode": state.settings.stub_mode,
+            "kill_engaged": state.kill_event.is_set(),
+        }
 
     return app
 

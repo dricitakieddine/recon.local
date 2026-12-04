@@ -23,6 +23,7 @@ import httpx
 from . import state
 from .cache import cache_get, cache_key, cache_set
 from .rawstore import store_raw
+from .security import validate_outbound_url
 
 _client: httpx.AsyncClient | None = None
 
@@ -113,6 +114,13 @@ async def fetch(
     """Perform an HTTP request with all cross-cutting concerns. Never raises."""
     s = state.settings
     method = method.upper()
+
+    # SSRF Protection: validate every outbound URL against the allowlist
+    allowed, error = validate_outbound_url(url)
+    if not allowed:
+        return FetchResult(
+            ok=False, url=url, error=f"SSRF blocked: {error}", error_kind="ssrf_blocked",
+        )
 
     if state.kill_event.is_set():
         return FetchResult(ok=False, url=url, error="kill switch engaged", error_kind="killed")

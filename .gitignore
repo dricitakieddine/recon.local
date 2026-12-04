@@ -18,6 +18,8 @@ data/*.db
 data/*.db-*
 data/veylsint.db
 data/recon.db
+api/data/*.db
+api/data/*.db-*
 !data/.gitkeep
 # editors
 .vscode/

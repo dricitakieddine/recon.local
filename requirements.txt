@@ -8,6 +8,7 @@ phonenumbers==8.13.52
 Pillow==11.1.0
 python-multipart==0.0.20
 aiosqlite==0.20.0
+sgp4==2.27
 # test
 pytest==8.3.4
 pytest-asyncio==0.24.0

@@ -28,7 +28,7 @@ CSP_POLICY = (
     "https://api.adsb.lol https://adsb.lol https://api.airport-data.com "
     "https://api.allorigins.win https://r.jina.ai https://r.jina.ai/http* "
     "https://api.satellite.io https://celestrak.org https://n2yo.com "
-    "https://api.weather.gov https://earthquake.usgs.gov https://api.openweathermap.org "
+    "https://api.weather.gov https://api.open-meteo.com https://earthquake.usgs.gov https://api.openweathermap.org "
     "wss: ws:; "
     "frame-ancestors 'none'; "
     "form-action 'self'; "
@@ -194,7 +194,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         for header, value in SECURITY_HEADERS.items():
             response.headers[header] = value
         # Remove server header
-        response.headers.pop("server", None)
+        if "server" in response.headers:
+            del response.headers["server"]
         return response
 
 
@@ -345,6 +346,7 @@ ALLOWED_HOSTS = {
     "space-track.org", "www.space-track.org",
     # Weather/Events
     "api.weather.gov", "api.openweathermap.org", "openweathermap.org",
+    "api.open-meteo.com", "open-meteo.com",
     "earthquake.usgs.gov", "api.gdacs.org",
     "api.noaa.gov", "tidesandcurrents.noaa.gov",
     # Cybersecurity

@@ -25,15 +25,28 @@ import "maplibre-gl/dist/maplibre-gl.css";
 const DEFAULT_CENTER: [number, number] = [2.0, 28.0]; // Algeria center
 const DEFAULT_ZOOM = 3;
 
+interface MapMarker {
+  lng: number;
+  lat: number;
+  title?: string;
+  description?: string;
+  type?: string;
+  source?: string;
+  confidence?: "verified" | "unverified";
+}
+
 interface MapContextValue {
   map: maplibregl.Map | null;
   containerRef: React.RefObject<HTMLDivElement>;
   layers: any[];
   setLayerVisibility: (id: string, visible: boolean) => void;
-  addMarkers: (layerId: string, features: Array<{ lng: number; lat: number; title?: string; description?: string; source?: string; confidence?: "verified" | "unverified" }>) => void;
+  addMarkers: (layerId: string, features: MapMarker[]) => void;
   clearMarkers: (layerId: string) => void;
   flyTo: (lng: number, lat: number, zoom?: number) => void;
   isReady: boolean;
+  selectedEntity: MapMarker | null;
+  setSelectedEntity: (entity: MapMarker | null) => void;
+  highlightEntity: (lng: number, lat: number, zoom?: number) => void;
 }
 
 const MapContext = createContext<MapContextValue | null>(null);
@@ -42,6 +55,7 @@ export function MapProvider({ children }: { children: React.ReactNode }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [isReady, setIsReady] = useState(false);
+  const [selectedEntity, setSelectedEntity] = useState<MapMarker | null>(null);
   const [layers, setLayers] = useState([
     { id: "boundaries", label: "Boundaries", category: "overlay", visible: true },
     { id: "aviation", label: "Aircraft", category: "overlay", visible: false },
@@ -184,6 +198,16 @@ export function MapProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const highlightEntity = useCallback((lng: number, lat: number, zoom?: number) => {
+    if (!mapRef.current) return;
+    mapRef.current.flyTo({
+      center: [lng, lat],
+      zoom: zoom ?? 6,
+      duration: 1200,
+      easing: (t: number) => t * (2 - t),
+    });
+  }, []);
+
   const value = useMemo<MapContextValue>(
     () => ({
       map: mapRef.current,
@@ -194,8 +218,11 @@ export function MapProvider({ children }: { children: React.ReactNode }) {
       clearMarkers,
       flyTo,
       isReady,
+      selectedEntity,
+      setSelectedEntity,
+      highlightEntity,
     }),
-    [layers, setLayerVisibility, addMarkers, clearMarkers, flyTo, isReady]
+    [layers, setLayerVisibility, addMarkers, clearMarkers, flyTo, highlightEntity, isReady, selectedEntity, setSelectedEntity]
   );
 
   return <MapContext.Provider value={value}>{children}</MapContext.Provider>;

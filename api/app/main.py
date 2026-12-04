@@ -20,7 +20,7 @@ from app.core.security import (
     ALLOWED_HOSTS,
     validate_outbound_url,
 )
-from app.routes import cases, exports, image, modules, raw, search, settings as settings_route
+from app.routes import cases, exports, image, modules, map as map_route, raw, search, settings as settings_route
 
 API_VERSION = "1.0.0"
 
@@ -92,6 +92,7 @@ def create_app() -> FastAPI:
     app.include_router(raw.router)
     app.include_router(settings_route.router)
     app.include_router(image.router)
+    app.include_router(map_route.router)
 
     @app.get("/api/health", tags=["system"])
     def health() -> dict:

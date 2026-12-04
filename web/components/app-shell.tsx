@@ -7,6 +7,7 @@ import {
   Activity,
   AtSign,
   ChevronRight,
+  Compass,
   Database,
   FileText,
   GitBranch,
@@ -42,6 +43,7 @@ const GROUPS = [
     label: "Integrity",
     items: [
       { href: "/", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/map", label: "Global Map", icon: Compass },
       { href: "/people", label: "People Intelligence", icon: Users },
       { href: "/username", label: "Username Intelligence", icon: AtSign },
       { href: "/email", label: "Email Intelligence", icon: KeyRound },
@@ -69,6 +71,7 @@ const GROUPS = [
 
 const TITLES: Record<string, string> = {
   "/": "Command Overview",
+  "/map": "Global Intelligence Map",
   "/people": "People Intelligence",
   "/username": "Username Intelligence",
   "/email": "Email Intelligence",

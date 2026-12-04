@@ -30,7 +30,10 @@ export function getBackendToken(): string {
     const stored = window.localStorage.getItem(TOKEN_KEY);
     if (stored !== null) return stored;
   }
-  return process.env.NEXT_PUBLIC_APP_TOKEN || "";
+  // Never fall back to a build-time env var: a static public frontend must
+  // never contain a shared secret. The operator sets the token at runtime
+  // via Settings and it lives only in localStorage.
+  return "";
 }
 
 export function setBackendToken(value: string): void {

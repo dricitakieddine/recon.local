@@ -1,4 +1,4 @@
-# recon.local web — Next.js 14
+# VEYLSINT web — Next.js 14
 FROM node:20-alpine AS base
 WORKDIR /app
 

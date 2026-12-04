@@ -2,71 +2,81 @@
 @tailwind components;
 @tailwind utilities;
 
-/* recon.local — dense, terminal-adjacent, one accent, 4px grid, no gradients.
-   Dark by default; light toggled via .light on <html>. */
+/* VEYLSINT — THE WORLD OF OPEN INTELLIGENCE.
+   Obsidian surfaces, restrained signal green, one 2px grid, no cheap neons. */
 @layer base {
   :root {
-    /* light */
-    --background: 0 0% 100%;
-    --foreground: 224 12% 10%;
+    /* light fallback (the product is dark-first; light is a readability option) */
+    --background: 140 18% 97%;
+    --foreground: 150 18% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 224 12% 10%;
+    --card-foreground: 150 18% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 12% 10%;
-    --primary: 224 12% 10%;
+    --popover-foreground: 150 18% 8%;
+    --primary: 150 55% 26%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 224 12% 10%;
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 46%;
-    --accent: 142 71% 35%;          /* one accent color (green) */
+    --secondary: 140 12% 92%;
+    --secondary-foreground: 150 18% 8%;
+    --muted: 140 12% 93%;
+    --muted-foreground: 150 8% 38%;
+    --accent: 150 60% 30%;
     --accent-foreground: 0 0% 100%;
-    --accent-soft: 142 71% 92%;
-    --destructive: 0 72% 45%;
+    --accent-soft: 150 45% 90%;
+    --destructive: 0 68% 44%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 13% 88%;
-    --input: 220 13% 88%;
-    --ring: 142 71% 35%;
-    --radius: 4px;                  /* 4px grid */
+    --border: 150 10% 84%;
+    --input: 150 10% 84%;
+    --ring: 150 60% 34%;
+    --radius: 6px;
   }
 
   .dark {
-    --background: 224 14% 7%;
-    --foreground: 210 14% 92%;
-    --card: 224 14% 9%;
-    --card-foreground: 210 14% 92%;
-    --popover: 224 14% 9%;
-    --popover-foreground: 210 14% 92%;
-    --primary: 210 14% 92%;
-    --primary-foreground: 224 14% 7%;
-    --secondary: 222 13% 15%;
-    --secondary-foreground: 210 14% 92%;
-    --muted: 222 13% 13%;
-    --muted-foreground: 218 11% 58%;
-    --accent: 142 65% 45%;
-    --accent-foreground: 224 14% 7%;
-    --accent-soft: 142 40% 16%;
-    --destructive: 0 62% 45%;
+    --background: 150 28% 2%;
+    --foreground: 140 18% 93%;
+    --card: 150 22% 4%;
+    --card-foreground: 140 18% 93%;
+    --popover: 150 22% 5%;
+    --popover-foreground: 140 18% 93%;
+    --primary: 140 18% 93%;
+    --primary-foreground: 150 28% 3%;
+    --secondary: 150 16% 8%;
+    --secondary-foreground: 140 18% 93%;
+    --muted: 150 14% 8%;
+    --muted-foreground: 150 8% 58%;
+    --accent: 150 70% 56%;
+    --accent-foreground: 150 30% 3%;
+    --accent-soft: 150 42% 11%;
+    --destructive: 0 64% 52%;
     --destructive-foreground: 0 0% 100%;
-    --border: 222 13% 18%;
-    --input: 222 13% 18%;
-    --ring: 142 65% 45%;
+    --border: 150 16% 12%;
+    --input: 150 16% 13%;
+    --ring: 150 70% 56%;
   }
 }
 
 @layer base {
   * { @apply border-border; }
-  html { color-scheme: dark; }
+  html { color-scheme: dark; scroll-behavior: smooth; }
   html.light { color-scheme: light; }
   body {
     @apply bg-background text-foreground antialiased;
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     font-feature-settings: "cv01", "cv02", "cv03", "cv04", "ss01";
     -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(900px 520px at 12% -8%, rgba(74, 222, 128, 0.07), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(56, 189, 248, 0.035), transparent 55%),
+      linear-gradient(180deg, #040705 0%, #030504 45%, #020303 100%);
   }
-  /* mono for values, sans for labels */
-  .mono { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace; }
-  ::selection { background: hsl(var(--accent) / 0.3); }
-  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 1px; }
+  .mono { font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace; }
+  ::selection { background: hsl(var(--accent) / 0.25); color: hsl(var(--foreground)); }
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #050806; }
+  ::-webkit-scrollbar-thumb { background: #16231c; border-radius: 999px; border: 2px solid #050806; }
+  ::-webkit-scrollbar-thumb:hover { background: #1f3328; }
 }
 
 @layer components {
@@ -74,9 +84,96 @@
     @apply inline-flex items-center rounded border border-border bg-muted px-1.5 font-mono text-[10px] leading-4 text-muted-foreground;
   }
   .dot { @apply inline-block h-1.5 w-1.5 rounded-full; }
-  .dot-verified { background: hsl(var(--accent)); }
-  .dot-unverified { background: hsl(var(--muted-foreground) / 0.6); }
+  .dot-verified { background: hsl(var(--accent)); box-shadow: 0 0 8px hsl(var(--accent) / .7); }
+  .dot-unverified { background: hsl(var(--muted-foreground) / .55); }
+
+  .panel {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.022), rgba(255,255,255,0) 34%),
+      hsl(var(--card) / .74);
+    border: 1px solid hsl(var(--border) / .9);
+    border-radius: 10px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.025) inset, 0 18px 50px -34px rgba(0,0,0,.95);
+    backdrop-filter: blur(6px);
+  }
+  .panel-hover { transition: border-color .18s ease, transform .18s ease, background-color .18s ease; }
+  .panel-hover:hover { border-color: hsl(var(--accent) / .28); transform: translateY(-1px); }
+
+  .eyebrow {
+    @apply font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground;
+  }
+  .label {
+    @apply font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground;
+  }
+  .hairline { border-color: hsl(var(--border) / .7); }
+  .signal-text { color: hsl(var(--accent)); }
+  .glow-text { text-shadow: 0 0 22px hsl(var(--accent) / .35); }
+
+  .grid-veil {
+    background-image:
+      linear-gradient(to right, rgba(120, 255, 175, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(120, 255, 175, 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 15%, transparent 72%);
+  }
+  .scanline {
+    background: linear-gradient(180deg, transparent, rgba(74,222,128,.05), transparent);
+    height: 30vh;
+  }
+  .nav-link {
+    @apply relative flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[12.5px] text-muted-foreground transition-colors;
+  }
+  .nav-link:hover { @apply bg-secondary/70 text-foreground; }
+  .nav-link[data-active="true"] { @apply bg-accent-soft text-accent; }
+  .nav-link[data-active="true"]::before {
+    content: "";
+    position: absolute; left: -9px; top: 50%; transform: translateY(-50%);
+    width: 2px; height: 16px; border-radius: 2px; background: hsl(var(--accent));
+    box-shadow: 0 0 10px hsl(var(--accent) / .8);
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10.5px] transition-colors;
+    border-color: hsl(var(--border));
+    color: hsl(var(--muted-foreground));
+  }
+  .chip:hover { color: hsl(var(--foreground)); border-color: hsl(var(--accent) / .35); }
+  .chip[data-on="true"] { color: hsl(var(--accent)); border-color: hsl(var(--accent) / .45); background: hsl(var(--accent-soft) / .7); }
+  .metric {
+    @apply font-mono text-2xl font-medium tracking-tight text-foreground;
+  }
+  .table-veyl { @apply w-full text-left text-xs; }
+  .table-veyl thead { @apply bg-muted/40 text-muted-foreground; }
+  .table-veyl th { @apply px-3 py-2 font-medium; }
+  .table-veyl td { @apply px-3 py-2 align-top; }
+  .table-veyl tr { @apply border-b border-border/60 last:border-0; }
+  .table-veyl tbody tr:hover { @apply bg-muted/30; }
 }
 
-/* keyboard nav affordance + reduced motion */
-@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }
+/* OS-level reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+/* Manual reduced-motion preference (in addition to the OS setting). */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+html.reduce-motion { scroll-behavior: auto; }
+
+/* Light theme readability: replace the obsidian body wash. */
+html.light body {
+  background-image:
+    radial-gradient(800px 420px at 10% -10%, rgba(22, 163, 74, 0.10), transparent 60%),
+    linear-gradient(180deg, #f7faf8 0%, #f2f7f3 100%);
+}
+html.light .panel {
+  background: hsl(var(--card) / .9);
+  box-shadow: 0 1px 0 rgba(0,0,0,.02) inset, 0 14px 40px -32px rgba(0,0,0,.4);
+}
+html.light .grid-veil { opacity: .35; }
+html.light .scanline { display: none; }
+

@@ -35,9 +35,9 @@ async def lifespan(app: FastAPI):  # noqa: ANN202
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="recon.local",
+        title="VEYLSINT API",
         version=API_VERSION,
-        description="Mini, professional, self-hosted OSINT workspace. Keyless sources. No auth.",
+        description="VEYLSINT — The World of Open Intelligence. Self-hosted FastAPI backend with keyless OSINT modules.",
         lifespan=lifespan,
     )
 
@@ -57,11 +57,13 @@ def create_app() -> FastAPI:
         return await call_next(request)
 
     # local-only service; browser talks only to this backend.
-    # allow http://localhost:3000 + http://127.0.0.1:3000 + the cloudflared tunnel origin;
-    # same-origin /api rewrites don't need CORS. Extra origins via RECON_CORS_ORIGINS (comma-sep).
+    # allow local development, the GitHub Pages origin and any configured origins.
+    # same-origin /api rewrites don't need CORS. Extra origins via RECON_CORS_ORIGINS
+    # (comma-separated; legacy name kept for compatibility).
     default_origins = [
         "http://localhost:3000", "http://127.0.0.1:3000",
         "http://localhost:8000", "http://127.0.0.1:8000",
+        "https://dricitakieddine.github.io",
     ]
     extra = [o.strip() for o in os.environ.get("RECON_CORS_ORIGINS", "").split(",") if o.strip()]
     app.add_middleware(
@@ -95,7 +97,7 @@ def create_app() -> FastAPI:
 
     @app.get("/", tags=["system"])
     def root() -> dict:
-        return {"service": "recon.local", "docs": "/docs", "health": "/api/health"}
+        return {"service": "veylsint", "brand": "VEYLSINT", "docs": "/docs", "health": "/api/health"}
 
     return app
 
@@ -110,8 +112,8 @@ def run() -> None:  # console entry
 
     uvicorn.run(
         "app.main:app",
-        host=os.environ.get("HOST", os.environ.get("RECON_HOST", "127.0.0.1")),
-        port=int(os.environ.get("PORT", os.environ.get("RECON_PORT", "8000"))),
+        host=os.environ.get("HOST", os.environ.get("VEYL_HOST", os.environ.get("RECON_HOST", "127.0.0.1"))),
+        port=int(os.environ.get("PORT", os.environ.get("VEYL_PORT", os.environ.get("RECON_PORT", "8000")))),
         proxy_headers=True, forwarded_allow_ips="*", log_level="info",
     )
 

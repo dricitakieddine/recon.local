@@ -1,4 +1,4 @@
-# FIXES.md — breakages found reading the repo on Termux/Android (no Docker)
+﻿# FIXES.md — breakages found reading the repo on Termux/Android (no Docker)
 
 The project targets Next.js 14 + FastAPI + SQLModel + shadcn/ui and was authored to run in Docker
 (`python:3.11`, `node:20`, `@next/swc-linux-*`, `@next/swc-android-arm64`, system `/etc/resolv.conf`, ...).

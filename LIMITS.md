@@ -1,110 +1,116 @@
-# LIMITS.md — what breaks, what needs keys later, legal notes
+# Limits and honest caveats
 
-recon.local v1 uses **only free, keyless public sources**. This document is honest about what works, what doesn't, what's flaky, and what would need a paid/keyed API later.
-
----
+VEYLSINT is a research aid. It deliberately does not guess, and it does not hide failures. This document lists what the current build can and cannot do.
 
 ## Honesty model (read first)
 
-- **confidence = verified** only when a fact is read directly from an authoritative source (a DNS record, an RDAP field, a TLS cert field, an HTTP header, an EXIF field, a libphonenumber lookup, …). **confidence = unverified** for anything inferred, heuristic, single-source, or not corroborated. **No inference is presented as fact.**
-- **Absence of a finding ≠ absence of a fact.** Empty results, timeouts, 429s, captchas, blocks, and malformed responses are shown, not hidden.
-- A **username finding means "a profile page is reachable", NOT "this human owns the account".** A **phone carrier means "prefix-based inference", NOT a live HLR check.** **GPS/EXIF can be spoofed.** **A reverse-image link is a starting point, not a match.** These are labelled `unverified`.
-- Results can be **incomplete, stale, rate-limited, or wrong.** Verify independently before acting.
+- **verified** means the value was read directly from the named authoritative source: a DNS answer, an RDAP field, a GitHub API field, an HTTPS certificate, an EXIF tag, an offline libphonenumber parse.
+- **unverified** means third-party enrichment, a search match, a passive observation, an inference or a manual link-out.
+- **Absence of a finding is not proof of absence.** Empty results, timeouts, 403/429 responses, CORS blocks and malformed responses are surfaced, not hidden.
+- A username match means a public profile URL exists or was returned by a search. It does **not** prove that a person owns the account.
+- An IP location is approximate and often registry-level. It is not a physical address.
+- EXIF and GPS can be stripped or forged. A reverse-image link is a lead, not a match.
+- Public sources can be stale, incomplete, rate-limited or wrong. Verify independently.
 
----
+## Public GitHub Pages build
 
-## Per-module limits
+The public site is a static Next.js export. It has no server and no secrets.
 
-### username
-- **JSON site list (123 entries)** is best-effort; sites change URL shapes, add auth, or block bots. A 200 + no negative markers → `unverified`, never "owned". Redirect-to-home/login, "no such user", captcha/soft-block, and per-site absence/presence markers are filtered (false-positive heuristics), but **false positives and false negatives both occur**.
-- **Bot protection / Cloudflare / rate limiting** on individual sites → skipped or `unverified`; never crashes.
-- **No keyless "is this account really theirs" verification.** Ownership is out of scope.
-- `no_url_check` sites are less reliable.
+| Capability | Status |
+|---|---|
+| Direct browser calls to CORS-enabled public APIs | ✅ |
+| DNS-over-HTTPS, RDAP, Wayback, OTX, GitHub, ipwho.is, Shodan InternetDB, Wikipedia, HN, OpenAlex | ✅ |
+| Offline phone validation and formatting | ✅ |
+| Local image hash, EXIF/GPS and reverse-image links | ✅ |
+| HIBP Pwned Passwords k-anonymity check | ✅ |
+| Account-level HIBP breach lookup | ⚠️ Manual link-out; HIBP's account API requires a paid key |
+| Cases, notes, tags, stars, history | ✅ `localStorage` (one browser profile) |
+| JSON / CSV / printable HTML export | ✅ generated locally |
+| Server-side rate limiting, cache, shared-secret gate | ❌ requires self-hosted backend |
+| Cross-device sync or multi-user access | ❌ not implemented |
 
-### email
-- **DNS MX/SPF/DMARC** are authoritative reads, but absence of a record is itself a fact; a domain can still accept mail via fallback. **SPF/DMARC semantics aren't fully evaluated** (no `spf`/`dmarc` alignment engine).
-- **Gravatar** probe verifies a Gravatar exists for the MD5; it does **not** verify the email owner. 
-- **Breach checks: hints only.** There is **no keyless full-corpus breach API**. We emit `unverified` hints + links (Have I Been Pwned, BreachDirectory, Firefox Monitor). HIBP's API needs a key; breach dumps are not re-fetched; **we do not echo leaked passwords**. (Some third-party keyless COMB endpoints exist but are unreliable and privacy-hazardous; intentionally not used.)
-- We do **not** verify deliverability, run SMTP `RCPT TO`, or check mailbox existence.
+### Browser constraints
 
-### domain
-- **RDAP** via `rdap.org`; some TLDs have spotty RDAP; **WHOIS fallback is not fully implemented** (RDAP primary; `port43` surfaced). Registrant fields are often **redacted** (GDPR) → `unverified`/absent.
-- **DNS** results depend on the resolver; **DNSSEC not validated**; we read current records only.
-- **crt.sh** Certificate Transparency can be **slow / flaky / 429**; subdomain extraction is best-effort; `*.` wildcards stripped; presence in CT ≠ live host. Capped by the 15s module timeout → partial.
-- **Wayback CDX** (`web.archive.org`) can be **slow / 429**; first/last snapshot timestamps for `statuscode:200` only; snapshot links constructed; **no guarantee the snapshot still loads**; "no snapshots" ≠ "site never existed".
-- **Passive only** — no active subdomain brute-forcing, no zone transfer.
+- A source is only usable if it sends permissive CORS headers. Some public APIs do not, and no amount of client code can change that.
+- Requests leave the browser directly for each provider. VEYLSINT itself receives nothing.
+- Providers may log the selector, apply per-IP rate limits, or change their API without notice.
+- GitHub's unauthenticated API allows 60 requests per hour per IP; VEYLSINT reports a rate-limit error rather than inventing data.
+- Large exports and long histories are limited by browser `localStorage` quota.
+- Clearing site data permanently deletes the local workspace.
 
-### ip
-- **RDAP** via `rdap.org`; ASN/org best-effort from RDAP `entities`/`autnums`; **no dedicated ASN route** (BGPView etc. not wired); accuracy varies. **Private/reserved/loopback** addresses skip external sources. Reverse DNS depends on PTR records. 
-- **Port hints via Shodan InternetDB** (keyless): **InternetDB is a snapshot, not a live scan**; ports may be stale; **not a vulnerability assessment**; CPE/CVE entries are sourced, `unverified`, and **not exploitability proof**. **No active port scanning** (and you shouldn't scan targets you don't own). IPv6 reverse DNS supported; InternetDB port hints are IPv4-only here.
-- **ASN/org is not geolocation.** Country from RDAP is registry country, not physical location.
+## Self-hosted FastAPI build
 
-### phone
-- **Fully offline (libphonenumber bundled metadata).** E.164 + validity + number type are syntactic; **carrier is prefix-based inference, NOT a live carrier/HLR/roaming check**; region from country code; timezone from number; **ownership, current carrier, and reachability are unverified.** Numbers without `+` are parsed with a `US`/`GB` fallback and may mis-detect region. No keyless live-lookup source is used.
+The backend adds server-side execution:
 
-### image
-- EXIF can be **absent, stripped, or spoofed**; GPS, timestamps, device fields are `unverified`. Some formats (JPEG/PNG/…) supported via Pillow. **Perceptual hashes (aHash/dHash)** are near-duplicate aids, not exact identity. MD5/SHA-256 exact. 
-- **Reverse-image = deep links only** (Google Lens, TinEye, Yandex, Bing, Baidu). **No keyless reverse-image API**; and **the image must be publicly reachable** for those services. Local uploads are analyzed locally but can't be reverse-searched without a public URL.
-- Local uploads are processed in memory; raw bytes stored truncated to 64 KB; **not a forensic image tool.**
+| Capability | Status |
+|---|---|
+| Async module runner with hard per-module timeout | ✅ |
+| Per-host and global token-bucket rate limiting | ✅ |
+| SQLite response cache with TTL | ✅ |
+| SQLite cases and findings | ✅ |
+| Truncated raw-response store (64 KB/fetch) | ✅ |
+| Optional `APP_TOKEN` shared-secret gate | ✅ |
+| Network-level proxy support | ✅ |
+| Multi-user accounts and permissions | ❌ single operator, no auth model |
 
-### metadata
-- HTTP headers depend on what the server sends; **tech fingerprinting is heuristic** (`unverified`); **no Wappalyzer-grade coverage.** TLS reads the presented cert (doesn't validate chain against a custom trust store beyond default context; `notBefore/notAfter`, issuer, SAN, serial shown); **TLS interception/proxies can alter results.** Sites behind bot walls may return blocks. 
+### Backend constraints
 
----
+- Binds to `127.0.0.1` by default. Do not expose it to the public internet without TLS, `APP_TOKEN` and a reverse proxy.
+- The module timeout (default 15s) can return partial results.
+- Cached findings keep their original fetch time. Clear the cache if you need fresh data.
+- Raw responses are truncated. They are not a full archive.
+- The kill switch aborts in-flight work but does not undo stored findings.
 
-## Cross-cutting limits
+## Sources that are not automated
 
-- **Rate limiting** protects us and the targets; aggressive settings can cause more 429s. Per-host + global token bucket; honor `Retry-After` on 429 (surfaced, not auto-retried into a hit). **We don't bypass captchas or auth.**
-- **Hard timeout** default 15s/module → **partial results + marker** on expiry; a slow source won't hang a search.
-- **Cache** TTL per module; stale data possible within TTL; clear in `/settings`. Cached findings keep original `fetched_at`.
-- **Proxy** string supported; proxies can alter results/see your queries.
-- **Kill switch** aborts in-flight; partial results kept; reset to re-arm.
-- **Stub mode** returns shipped fixtures; **not real data**; clearly for offline UI testing.
-- **No auth, local-only.** Anyone with local shell/disk access can read the DB + stored raw. Don't expose on a network.
-- **Stored raw truncated to 64 KB/fetch**; **not a full archive.** Some raw responses may contain personal data; clean up cases + cache when done.
-- **No dark-web, no paid APIs, no ML scoring.**
+These are link-outs or omitted entirely because a browser request is unreliable or blocked:
 
----
+| Source | Reason |
+|---|---|
+| `crt.sh` | Browser request timed out consistently in testing |
+| `rdap.org` | No usable CORS; `rdap.net` is used instead |
+| Reddit public API | CORS/403 for browser use |
+| urlscan.io API | No usable CORS; manual link only |
+| Account-level HIBP | Paid API key required |
+| Google/Bing/Yandex/TinEye reverse image | No keyless CORS API; manual links only |
+| VirusTotal / MalwareBazaar file reputation | Keys or no browser CORS; manual links only |
+| Dark web and paste monitoring | No coverage claimed |
+| People-search data brokers | Excluded for privacy and legal reasons |
 
-## Which sources break (known)
+## Known failure modes
 
-| source | typical failure | handling |
+| Source | Typical failure | Handling |
 |---|---|---|
-| individual username sites | 404/410, redirect-to-home/login, captcha, 429, bot wall, JSON shape changes | skipped / `unverified`; never crashes |
-| `rdap.org` | slow, 429, sparse TLD RDAP, redacted fields | `unverified`; partial; timeout |
-| `crt.sh` | slow, 429, huge JSON, truncated | timeout → partial; raw truncated 64KB |
-| `web.archive.org` CDX | slow, 429, no snapshots | `unverified`; no-crash |
-| Gravatar | 404 no avatar, 429 | no finding; no-crash |
-| HIBP / breach sites | **needs key**; no keyless API | `unverified` hint + link only |
-| Shodan InternetDB | 404 no data, stale snapshot | `unverified`; no-crash |
-| system DNS resolver | NXDOMAIN, timeout, no dnspython | empty; stdlib fallback for A/AAAA |
-| TLS handshake | cert error, TLS interception, non-443 | `unverified`; no-crash |
-| reverse-image services | need public URL; no keyless API | deep link only |
-| general targets | **network killed mid-search** | **graceful degradation; no unhandled errors; partial kept; kill switch** |
+| Cloudflare DoH | NXDOMAIN, SERVFAIL, timeout | explicit error finding |
+| RDAP.net | slow, 429, sparse TLD data, redacted fields | `unverified` or error; partial results kept |
+| Wayback / CDX | slow, 429, no snapshots | error or empty result; never fabricated |
+| AlienVault OTX | 404, 429, empty pulses | error or empty result |
+| GitHub API | 403/429 rate limit | explicit rate-limit finding |
+| ipwho.is | private/reserved IPs, 429 | offline note or error |
+| Shodan InternetDB | 404, stale snapshot | note or empty; no invented ports |
+| Wikipedia / HN / OpenAlex | no matches, 429 | empty result with source state |
+| Any source | network loss or CORS block | error finding; other sources continue |
 
----
+## Optional future integrations
 
-## Which need keys later (v2+, NOT required for v1)
+These are not required and are not currently wired:
 
-- **Have I Been Pwned** API (breach checks; currently hints/links only).
-- **Shodan** full API (InternetDB keyless snapshot is used now).
-- **Censys**, **SecurityTrails**, **VirusTotal**, **AlienVault OTX**, **urlscan.io** (richer CT/DNS/reputation; keyless tiers exist but not wired).
-- **Hunter.io / Clearbit** (email verification/enrichment).
-- **Numverify / Twilio Lookup** (live phone HLR/carrier; currently offline prefix inference).
-- **SerpAPI / Google CSE / Bing Search API** (real reverse-image; currently deep links).
-- **OpenCorporates / paid WHOIS** (registrant data often redacted in keyless RDAP).
-- **A proper ASN service** (BGPView-style; currently RDAP-best-effort).
+- Have I Been Pwned account API
+- Shodan full API
+- Censys, SecurityTrails, VirusTotal, urlscan.io
+- Hunter.io or Clearbit enrichment
+- Twilio or Numverify live phone lookup
+- Paid search APIs for reverse image
+- OpenCorporates or paid WHOIS
 
-None of these are needed to run v1.
+## Legal and ethical notes
 
----
+This is not legal advice.
 
-## Legal notes (not legal advice)
-
-- **Authorized use only.** Only investigate targets you have explicit permission to investigate. Public availability of data does not equal permission to process it.
-- **Privacy / data protection.** OSINT on identifiable people can trigger privacy law (e.g. GDPR/CCPA), data-protection duties, and ethical obligations. Minimize collection; don't store more than needed; don't re-identify private individuals; respect rights; consider impact. Breach hints do not authorize using leaked credentials.
-- **Terms of service.** Querying a site's public pages is generally fine, but **don't bypass auth/captchas/rate limits**, don't scrape behind logins, and respect `robots.txt`/ToS where applicable. recon.local does not circumvent protections; it respects rate limits and reports blocks. **No active scanning** of systems you don't own.
-- **Computer misuse.** No unauthorized access. Port hints from a public snapshot ≠ permission to connect. Reverse-image/CT/Wayback are passive.
-- **No paid keys needed; no data sent to us.** All outbound goes to keyless public sources you're querying; recon.local itself phones home nowhere. **Those sources may log your queries** outside your control; use a proxy/VPN for OPSEC if required, and consider legal requirements on retaining logs.
-- **Local-only, no auth.** Run on a trusted machine bound to 127.0.0.1. Secure or delete the local database + raw store. Don't expose on a network.
-- **Not a forensic/legal tool.** Verify independently; preserve evidence per your own procedures if results matter. **This is not legal advice.**
+- **Authorized use only.** Only investigate targets you have a lawful basis and permission to investigate.
+- **Privacy law.** OSINT on identifiable people can trigger GDPR/CCPA and similar obligations. Minimize collection, do not re-identify private individuals and delete data you no longer need.
+- **Terms of service.** Respect `robots.txt`, rate limits and provider terms. Do not bypass authentication, paywalls or captchas.
+- **No active scanning.** VEYLSINT reads public records and snapshots. It does not scan systems you do not own.
+- **No harassment or doxxing.** Do not use VEYLSINT to stalk, intimidate, discriminate or expose private information.
+- **Third parties see your queries.** Each provider may log selectors. Use appropriate operational security if that matters.
+- **This is not a forensic tool.** If results matter, preserve evidence through your own procedures and verify independently.

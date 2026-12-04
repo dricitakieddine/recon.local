@@ -1,118 +1,243 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  Activity,
+  Database,
+  Loader2,
+  Monitor,
+  Plug,
+  ShieldCheck,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { apiGet, apiPatch, apiPost } from "@/lib/api";
-
-interface Settings {
-  module_timeout: number;
-  global_concurrency: number;
-  module_concurrency: number;
-  rate_per_host: number;
-  rate_burst: number;
-  global_rate: number;
-  global_burst: number;
-  cache_ttl: number;
-  cache_ttls: Record<string, number>;
-  cache_enabled: boolean;
-  proxy: string | null;
-  user_agent: string;
-  stub_mode: boolean;
-  export_format: string;
-  export_include_raw: boolean;
-  export_redact: boolean;
-  cache_stats?: any;
-}
+import { Badge } from "@/components/ui/badge";
+import {
+  getBackendBase,
+  getBackendToken,
+  setBackendBase,
+  setBackendToken,
+  testBackend,
+} from "@/lib/backend";
+import {
+  clearAllLocalData,
+  loadCases,
+  loadInvestigations,
+  loadPrefs,
+  savePrefs,
+} from "@/lib/store";
+import type { Prefs } from "@/lib/types";
 
 export default function SettingsPage() {
-  const [s, setS] = useState<Settings | null>(null);
+  const [prefs, setPrefs] = useState<Prefs | null>(null);
+  const [base, setBase] = useState("");
+  const [token, setToken] = useState("");
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [counts, setCounts] = useState({ investigations: 0, cases: 0, findings: 0 });
   const [saved, setSaved] = useState(false);
 
-  async function load() { try { setS(await apiGet<Settings>("/api/settings")); } catch { /* ignore */ } }
-  useEffect(() => { load(); }, []);
-
-  function set<K extends keyof Settings>(k: K, v: Settings[K]) { setS((x) => (x ? { ...x, [k]: v } : x)); }
-
-  async function save() {
-    if (!s) return;
-    await apiPatch("/api/settings", {
-      module_timeout: s.module_timeout, global_concurrency: s.global_concurrency, module_concurrency: s.module_concurrency,
-      rate_per_host: s.rate_per_host, rate_burst: s.rate_burst, global_rate: s.global_rate, global_burst: s.global_burst,
-      cache_ttl: s.cache_ttl, cache_ttls: s.cache_ttls, cache_enabled: s.cache_enabled, proxy: s.proxy ?? "",
-      user_agent: s.user_agent, stub_mode: s.stub_mode, export_format: s.export_format,
-      export_include_raw: s.export_include_raw, export_redact: s.export_redact,
+  useEffect(() => {
+    setPrefs(loadPrefs());
+    setBase(getBackendBase());
+    setToken(getBackendToken());
+    const investigations = loadInvestigations();
+    const cases = loadCases();
+    setCounts({
+      investigations: investigations.length,
+      cases: cases.length,
+      findings: cases.reduce((sum, item) => sum + item.finding_count, 0),
     });
-    setSaved(true); setTimeout(() => setSaved(false), 1500); load();
+  }, []);
+
+  function patch(next: Partial<Prefs>) {
+    if (!prefs) return;
+    const updated = { ...prefs, ...next };
+    setPrefs(updated);
+    savePrefs(updated);
+    if (next.theme) {
+      const root = document.documentElement;
+      root.classList.toggle("light", next.theme === "light");
+      root.classList.toggle("dark", next.theme !== "light");
+      window.localStorage.setItem("veylsint.theme", next.theme);
+    }
+    if (next.reduceMotion !== undefined) {
+      document.documentElement.classList.toggle("reduce-motion", next.reduceMotion);
+    }
+    window.dispatchEvent(new Event("veylsint:prefs"));
+    setSaved(true);
+    window.setTimeout(() => setSaved(false), 1200);
   }
 
-  async function clearCache(module?: string) { await apiPost(`/api/settings/cache/clear${module ? `?module=${module}` : ""}`); load(); }
+  async function test() {
+    setTesting(true);
+    setTestResult(null);
+    const result = await testBackend(base, token);
+    setTestResult(result);
+    setTesting(false);
+  }
 
-  if (!s) return <div className="px-3 py-4 text-xs text-muted-foreground">loading…</div>;
+  function attach() {
+    setBackendBase(base);
+    setBackendToken(token);
+    test();
+  }
+
+  function detach() {
+    setBackendBase("");
+    setBackendToken("");
+    setBase("");
+    setToken("");
+    setTestResult(null);
+  }
+
+  function wipe() {
+    if (!window.confirm("Delete all local investigations, cases, notes and preferences from this browser? This cannot be undone.")) return;
+    clearAllLocalData();
+    setCounts({ investigations: 0, cases: 0, findings: 0 });
+    setPrefs(loadPrefs());
+  }
+
+  if (!prefs) {
+    return <div className="mx-auto max-w-2xl px-4 py-16 text-center text-xs text-muted-foreground">loading settings…</div>;
+  }
 
   return (
-    <div className="mx-auto max-w-[900px] space-y-4 px-3 py-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-sm font-semibold">Settings</h1>
-        <div className="flex items-center gap-2">{saved && <span className="text-xs text-accent">saved</span>}<Button size="sm" onClick={save}>save</Button></div>
-      </div>
+    <div className="mx-auto w-full max-w-[1100px] px-4 py-5 sm:px-6 lg:px-8">
+      <header className="mb-4 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="eyebrow flex items-center gap-2"><Monitor className="h-3 w-3 text-accent" /> settings</p>
+          <h1 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">Local-first by default.</h1>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+            The public build needs no account and no key. Preferences and workspace data stay in this browser. Attaching a
+            self-hosted FastAPI is optional and always your choice.
+          </p>
+        </div>
+        {saved && <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">saved</span>}
+      </header>
 
-      <Section title="Concurrency & timeout">
-        <Num label="module hard timeout (s)" v={s.module_timeout} on={(n) => set("module_timeout", n)} />
-        <Num label="global concurrency" v={s.global_concurrency} on={(n) => set("global_concurrency", n)} />
-        <Num label="per-module concurrency" v={s.module_concurrency} on={(n) => set("module_concurrency", n)} />
-      </Section>
-
-      <Section title="Rate limit (token bucket, per host)">
-        <Num label="per-host rate (/s)" v={s.rate_per_host} on={(n) => set("rate_per_host", n)} step={0.5} />
-        <Num label="per-host burst" v={s.rate_burst} on={(n) => set("rate_burst", n)} />
-        <Num label="global rate (/s)" v={s.global_rate} on={(n) => set("global_rate", n)} step={0.5} />
-        <Num label="global burst" v={s.global_burst} on={(n) => set("global_burst", n)} />
-      </Section>
-
-      <Section title="Response cache">
-        <div className="flex items-center justify-between"><Label>cache enabled</Label><Switch checked={s.cache_enabled} onCheckedChange={(v) => set("cache_enabled", v)} /></div>
-        <Num label="default TTL (s)" v={s.cache_ttl} on={(n) => set("cache_ttl", n)} />
-        <div className="space-y-1.5">
-          <Label className="text-xs">per-module TTL (s)</Label>
-          {Object.entries(s.cache_ttls).map(([mk, ttl]) => (
-            <div key={mk} className="flex items-center gap-2">
-              <span className="mono w-28 text-xs text-muted-foreground">{mk}</span>
-              <Input type="number" value={ttl} className="h-8 w-28 text-xs" onChange={(e) => set("cache_ttls", { ...s.cache_ttls, [mk]: Number(e.target.value) })} />
+      <div className="grid gap-3 lg:grid-cols-2">
+        <section className="panel p-4">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Appearance &amp; motion</h2>
+          <div className="mt-3 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <Label className="text-xs">Theme</Label>
+                <p className="text-[10px] text-muted-foreground">Obsidian dark is the default. Light remains readable.</p>
+              </div>
+              <select
+                value={prefs.theme}
+                onChange={(event) => patch({ theme: event.target.value as Prefs["theme"] })}
+                className="h-8 rounded border border-input bg-background px-2 text-xs"
+              >
+                <option value="dark">dark</option>
+                <option value="light">light</option>
+              </select>
             </div>
-          ))}
-        </div>
-        <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => clearCache()}>clear all cache</Button></div>
-        {s.cache_stats && <p className="mono text-[11px] text-muted-foreground">{s.cache_stats.entries} entries · {s.cache_stats.live} live · {s.cache_stats.bytes} bytes</p>}
-      </Section>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <Label className="text-xs">Reduce motion</Label>
+                <p className="text-[10px] text-muted-foreground">Stops the matrix veil, drifting nodes and scan line.</p>
+              </div>
+              <Switch checked={prefs.reduceMotion} onCheckedChange={(value) => patch({ reduceMotion: value })} />
+            </div>
+          </div>
+          <div className="mt-4 rounded border border-border/60 bg-muted/20 p-2.5">
+            <p className="flex items-center gap-1.5 text-[10px] text-accent"><ShieldCheck className="h-3 w-3" /> Accessibility</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+              Focus rings, keyboard navigation and the OS-level <span className="mono">prefers-reduced-motion</span> setting
+              are respected even if this switch is off.
+            </p>
+          </div>
+        </section>
 
-      <Section title="Outbound">
-        <div className="space-y-1.5"><Label className="text-xs">proxy string (http://host:port, optional)</Label><Input value={s.proxy ?? ""} onChange={(e) => set("proxy", e.target.value || null)} placeholder="http://127.0.0.1:8080" className="font-mono" /></div>
-        <div className="space-y-1.5"><Label className="text-xs">User-Agent</Label><Input value={s.user_agent} onChange={(e) => set("user_agent", e.target.value)} className="font-mono" /></div>
-      </Section>
+        <section className="panel p-4">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Reports &amp; exports</h2>
+          <p className="mt-2 text-[10.5px] leading-relaxed text-muted-foreground">
+            Cases and investigations can be exported at any time from the case file or workspace as:
+          </p>
+          <ul className="mt-2 space-y-1.5 text-[10.5px] leading-relaxed text-muted-foreground">
+            <li><strong className="text-foreground/90">JSON</strong> — complete structured record for tooling.</li>
+            <li><strong className="text-foreground/90">CSV</strong> — findings for spreadsheets and triage.</li>
+            <li><strong className="text-foreground/90">HTML</strong> — printable report with source URLs, fetch times and a methodology footer. Use browser print for PDF.</li>
+          </ul>
+          <p className="mt-3 rounded border border-border/60 bg-muted/20 p-2 text-[10px] leading-relaxed text-muted-foreground">
+            Exports are generated locally. Review them before sharing: selectors, notes and source links may be sensitive.
+          </p>
+        </section>
 
-      <Section title="Offline / testing">
-        <div className="flex items-center justify-between"><Label>stub mode (return shipped fixtures; no network)</Label><Switch checked={s.stub_mode} onCheckedChange={(v) => set("stub_mode", v)} /></div>
-      </Section>
+        <section className="panel p-4 lg:col-span-2">
+          <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <Plug className="h-3.5 w-3.5" /> Optional self-hosted backend
+          </h2>
+          <p className="mt-2 text-[10.5px] leading-relaxed text-muted-foreground">
+            The public GitHub Pages build runs entirely in your browser. If you self-host the FastAPI service, attach it
+            here for server-side modules, caching and SQLite case storage. The URL and token are saved in this browser only
+            — never in the repository or the static build.
+          </p>
+          <div className="mt-3 grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
+            <div className="space-y-1.5">
+              <Label className="text-xs">Backend URL</Label>
+              <Input
+                value={base}
+                onChange={(event) => setBase(event.target.value)}
+                placeholder="http://127.0.0.1:8000"
+                className="font-mono text-xs"
+                spellCheck={false}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">APP_TOKEN (optional)</Label>
+              <Input
+                type="password"
+                value={token}
+                onChange={(event) => setToken(event.target.value)}
+                placeholder="only if your backend sets APP_TOKEN"
+                className="font-mono text-xs"
+                autoComplete="off"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" className="gap-1.5" onClick={attach} disabled={testing || !base.trim()}>
+                {testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plug className="h-3.5 w-3.5" />} attach
+              </Button>
+              {(getBackendBase() || base) && (
+                <Button size="sm" variant="ghost" onClick={detach}>detach</Button>
+              )}
+            </div>
+          </div>
+          {testResult && (
+            <p className={`mt-2 flex items-center gap-2 rounded border px-2.5 py-1.5 text-[10.5px] ${testResult.ok ? "border-accent/30 bg-accent-soft/40 text-accent" : "border-destructive/35 bg-destructive/10 text-destructive"}`}>
+              <Activity className="h-3 w-3" /> {testResult.message}
+            </p>
+          )}
+          <p className="mt-2 text-[9.5px] leading-relaxed text-muted-foreground/80">
+            Cross-origin browsers require the backend CORS configuration to allow this origin. See
+            <span className="mono"> docs/SELF-HOSTING.md</span> in the repository.
+          </p>
+        </section>
 
-      <Section title="Export defaults">
-        <div className="flex items-center gap-2"><Label className="text-xs">format</Label>
-          <select value={s.export_format} onChange={(e) => set("export_format", e.target.value)} className="h-8 rounded border border-input bg-background px-2 text-xs">
-            <option value="json">json</option><option value="csv">csv</option><option value="html">html</option>
-          </select>
-        </div>
-        <div className="flex items-center justify-between"><Label>include raw in export</Label><Switch checked={s.export_include_raw} onCheckedChange={(v) => set("export_include_raw", v)} /></div>
-        <div className="flex items-center justify-between"><Label>redact values in export</Label><Switch checked={s.export_redact} onCheckedChange={(v) => set("export_redact", v)} /></div>
-      </Section>
+        <section className="panel p-4 lg:col-span-2">
+          <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <Database className="h-3.5 w-3.5" /> Local data
+          </h2>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Badge variant="secondary" className="font-mono text-[10px]">{counts.investigations} investigations</Badge>
+            <Badge variant="secondary" className="font-mono text-[10px]">{counts.cases} cases</Badge>
+            <Badge variant="secondary" className="font-mono text-[10px]">{counts.findings} curated findings</Badge>
+            <Button variant="outline" size="sm" className="ml-auto gap-1.5 text-destructive hover:text-destructive" onClick={wipe}>
+              <Trash2 className="h-3.5 w-3.5" /> erase local data
+            </Button>
+          </div>
+          <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+            Erasing clears investigations, cases, notes, tags, stars and preferences from this browser. Export anything you
+            need first. VEYLSINT cannot recover deleted local data.
+          </p>
+        </section>
+      </div>
     </div>
   );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div className="space-y-3 rounded-lg border border-border p-3"><h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h2>{children}</div>;
-}
-function Num({ label, v, on, step }: { label: string; v: number; on: (n: number) => void; step?: number }) {
-  return <div className="flex items-center justify-between gap-2"><Label className="text-xs">{label}</Label><Input type="number" value={v} step={step ?? 1} className="h-8 w-28 text-xs" onChange={(e) => on(Number(e.target.value))} /></div>;
 }

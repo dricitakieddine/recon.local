@@ -12,9 +12,9 @@ from pathlib import Path
 from .module import SELECTOR_TYPES
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-DATA_DIR = Path(os.environ.get("RECON_DATA_DIR", BASE_DIR / "data"))
-DB_PATH = Path(os.environ.get("RECON_DB_PATH", DATA_DIR / "recon.db"))
-CACHE_DB_PATH = Path(os.environ.get("RECON_CACHE_DB_PATH", DATA_DIR / "cache.db"))
+DATA_DIR = Path(os.environ.get("VEYL_DATA_DIR", os.environ.get("RECON_DATA_DIR", BASE_DIR / "data")))
+DB_PATH = Path(os.environ.get("VEYL_DB_PATH", os.environ.get("RECON_DB_PATH", DATA_DIR / "veylsint.db")))
+CACHE_DB_PATH = Path(os.environ.get("VEYL_CACHE_DB_PATH", os.environ.get("RECON_CACHE_DB_PATH", DATA_DIR / "cache.db")))
 
 RAW_TRUNCATE_BYTES = 64 * 1024          # store at most 64 KB per fetch
 DEFAULT_MODULE_TIMEOUT = 15.0           # seconds, hard timeout per module
@@ -61,7 +61,7 @@ class AppSettings:
     port: int = 8000
     # outbound
     proxy: str | None = None
-    user_agent: str = "recon.local/1.0 (+https://recon.local; OSINT research; no auth)"
+    user_agent: str = "VEYLSINT/1.0 (+https://dricitakieddine.github.io/veylsint/; OSINT research)"
     module_timeout: float = DEFAULT_MODULE_TIMEOUT
     # concurrency
     global_concurrency: int = 8
@@ -86,8 +86,8 @@ class AppSettings:
     def from_env(cls) -> "AppSettings":
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         return cls(
-            host=os.environ.get("RECON_HOST", "127.0.0.1"),
-            port=_env_int("RECON_PORT", 8000),
+            host=os.environ.get("VEYL_HOST", os.environ.get("RECON_HOST", "127.0.0.1")),
+            port=_env_int("VEYL_PORT", _env_int("RECON_PORT", 8000)),
             proxy=os.environ.get("RECON_PROXY") or None,
             user_agent=os.environ.get("RECON_USER_AGENT", cls.user_agent),
             module_timeout=_env_float("RECON_MODULE_TIMEOUT", DEFAULT_MODULE_TIMEOUT),

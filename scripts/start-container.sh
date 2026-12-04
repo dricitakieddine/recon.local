@@ -11,7 +11,7 @@ API_PORT="${PORT_API:-$API_PORT}"
 WEB_PORT="${WEB_PORT:-${PORT:-3000}}"   # web port; render sets \$PORT
 export HOST
 
-mkdir -p "${RECON_DATA_DIR:-$APP/data}" "$APP/logs"
+mkdir -p "${VEYL_DATA_DIR:-${RECON_DATA_DIR:-$APP/data}}" "$APP/logs"
 
 # pick python (venv in local test; system python in container)
 if   [ -x "$APP/.venv/bin/python" ];       then PY="$APP/.venv/bin/python";

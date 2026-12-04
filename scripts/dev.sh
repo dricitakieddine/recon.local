@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# recon.local native (Termux/Android, no Docker) dev runner.
+# VEYLSINT native (Termux/Android, no Docker) dev runner.
 # Starts uvicorn on 127.0.0.1:8000 + `next dev -p 3000`, traps SIGINT to kill both, logs to ./logs/.
 set -euo pipefail
 
@@ -17,8 +17,8 @@ else PY="$(command -v python3 || command -v python)"; fi
 # optional .env
 if [ -f "$ROOT/.env" ]; then set -a; . "$ROOT/.env"; set +a; fi
 
-export RECON_DATA_DIR="${RECON_DATA_DIR:-$ROOT/data}"
-mkdir -p "$RECON_DATA_DIR"
+export VEYL_DATA_DIR="${VEYL_DATA_DIR:-$ROOT/data}"
+mkdir -p "$VEYL_DATA_DIR"
 
 API_PID=""
 WEB_PID=""

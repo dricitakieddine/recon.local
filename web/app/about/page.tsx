@@ -1,77 +1,146 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/brand";
+import { Badge } from "@/components/ui/badge";
+
+export const metadata = {
+  title: "About",
+  description: "How VEYLSINT works, what it will not do, and the legal boundary of open-source intelligence.",
+};
+
+const SOURCE_GROUPS = [
+  {
+    title: "Infrastructure & registration",
+    items: [
+      "Cloudflare DNS-over-HTTPS — A, AAAA, MX, TXT, NS, CNAME, CAA, SOA, PTR, SPF and DMARC",
+      "RDAP.net — registration events, status, nameservers and responsible entities",
+      "Shodan InternetDB — keyless banner observations for an IP",
+      "ipwho.is — country, region, city, coordinates and ASN/ISP",
+    ],
+  },
+  {
+    title: "Profiles & public record",
+    items: [
+      "GitHub REST API — public profile and repository facts",
+      "Wikipedia API — encyclopedic search",
+      "OpenAlex — scholarly authors and works",
+      "Hacker News (Algolia) — public stories and discussion",
+      "Internet Archive — Wayback availability, CDX and archive search",
+    ],
+  },
+  {
+    title: "Security & communications",
+    items: [
+      "AlienVault OTX — public pulses, reputation and passive DNS",
+      "Have I Been Pwned — manual account lookup and the public breach catalog",
+      "Pwned Passwords — private k-anonymity range check",
+      "libphonenumber — offline E.164 validation and formatting",
+    ],
+  },
+];
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-[820px] space-y-5 px-3 py-5 text-sm">
-      <header>
-        <h1 className="text-base font-semibold">recon.local</h1>
-        <p className="mt-1 text-muted-foreground">
-          A mini, professional, self-hosted OSINT workspace. Type a selector (username · email · domain · IP · phone · image · URL),
-          get aggregated results from free, keyless public sources, and save everything into a case you can export as JSON, CSV, or a
-          printable HTML report (browser print → PDF).
+    <div className="mx-auto w-full max-w-[1000px] px-4 py-6 sm:px-6 lg:px-8">
+      <header className="panel relative overflow-hidden p-6 sm:p-8">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
+        <div className="flex items-center gap-3">
+          <BrandMark size={44} />
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.34em] text-accent">VEYLSINT</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-muted-foreground">the world of open intelligence</p>
+          </div>
+        </div>
+        <h1 className="mt-5 max-w-2xl text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-3xl">
+          A static-first OSINT workstation that refuses to invent evidence.
+        </h1>
+        <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">
+          VEYLSINT queries genuinely keyless public sources from your browser, attributes every finding to its origin and
+          keeps the workspace on your machine. It is a research aid, not a people-search product and not a forensic tool.
         </p>
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          <Badge variant="accent" className="font-mono text-[9px]">no account</Badge>
+          <Badge variant="accent" className="font-mono text-[9px]">no API key</Badge>
+          <Badge variant="accent" className="font-mono text-[9px]">no upload</Badge>
+          <Badge variant="secondary" className="font-mono text-[9px]">GitHub Pages compatible</Badge>
+        </div>
       </header>
 
-      <section>
-        <h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">What it does</h2>
-        <ul className="ml-4 list-disc space-y-1 text-muted-foreground">
-          <li><span className="text-foreground">Single search bar</span> with selector-type auto-detect and per-module picker chips.</li>
-          <li><span className="text-foreground">Live streaming</span> results as each module returns (SSE); per-module skeleton loaders.</li>
-          <li><span className="text-foreground">Normalized findings</span>: source, category, label, value, URL, confidence, fetch time, raw_ref; rendered generically.</li>
-          <li><span className="text-foreground">Every finding</span> shows its source URL and fetch time; raw responses are stored truncated to 64 KB per fetch.</li>
-          <li><span className="text-foreground">Cases</span>: findings grouped by category, editable notes, tag + star, timeline, “add to case” from any search; archive / delete / search.</li>
-          <li><span className="text-foreground">Exports</span>: per-case JSON, CSV, printable HTML with query, timestamp, module list, methodology footer.</li>
-          <li><span className="text-foreground">Reliability</span>: per-module hard timeout (partial results on expiry), per-host token-bucket rate limiting, SQLite response cache with per-module TTL, graceful handling of timeouts / 429s / captchas / empty / malformed results, global kill switch.</li>
+      <section className="mt-4 grid gap-3 md:grid-cols-2">
+        <div className="panel p-4">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Honesty model</h2>
+          <ul className="mt-2 space-y-2 text-[11px] leading-relaxed text-muted-foreground">
+            <li className="flex gap-2">
+              <span className="dot dot-verified mt-1.5 shrink-0" />
+              <span><strong className="text-foreground/90">Verified</strong> — the value was read directly from the named authoritative source.</span>
+            </li>
+            <li className="flex gap-2">
+              <span className="dot dot-unverified mt-1.5 shrink-0" />
+              <span><strong className="text-foreground/90">Unverified</strong> — third-party enrichment, a search match, inference, or a manual verification link.</span>
+            </li>
+            <li><strong className="text-foreground/90">No fake statistics.</strong> VEYLSINT does not display invented confidence percentages or “risk scores”.</li>
+            <li><strong className="text-foreground/90">No invented relationships.</strong> The graph draws only findings that were collected, with the source that produced them.</li>
+            <li><strong className="text-foreground/90">Absence is not proof.</strong> A missing result means the source returned nothing, not that the fact does not exist.</li>
+            <li><strong className="text-foreground/90">Unavailable sources are reported.</strong> They never produce fabricated rows.</li>
+          </ul>
+        </div>
+
+        <div className="panel p-4">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Architecture</h2>
+          <ul className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-muted-foreground">
+            <li><strong className="text-foreground/90">Public build:</strong> Next.js static export on GitHub Pages. The browser engine queries CORS-enabled public APIs; investigations, cases and prefs use localStorage.</li>
+            <li><strong className="text-foreground/90">Self-hosted mode:</strong> the original FastAPI + SQLite backend remains in <span className="mono">api/</span> with its module runner, rate limiting, caching and export endpoints.</li>
+            <li><strong className="text-foreground/90">Optional attach:</strong> add a backend URL and token in Settings at runtime. Nothing is baked into the build.</li>
+            <li><strong className="text-foreground/90">No secrets in Git:</strong> the public build contains no API keys. Optional services stay server-side.</li>
+          </ul>
+          <div className="mt-3 rounded border border-border/60 bg-muted/20 p-2.5 text-[10px] leading-relaxed text-muted-foreground">
+            Source code, self-hosting instructions and the API reference live in the repository README and{" "}
+            <span className="mono">docs/</span>.
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-4">
+        <div className="mb-2 flex items-end justify-between">
+          <div>
+            <p className="eyebrow">source map</p>
+            <h2 className="mt-1 text-base font-semibold tracking-tight">What is actually queried</h2>
+          </div>
+          <Link href="/tools" className="text-[10px] text-muted-foreground hover:text-accent">live catalog →</Link>
+        </div>
+        <div className="grid gap-2 md:grid-cols-3">
+          {SOURCE_GROUPS.map((group) => (
+            <div key={group.title} className="panel p-3.5">
+              <p className="text-[11.5px] font-medium text-foreground">{group.title}</p>
+              <ul className="mt-2 space-y-1.5 text-[10px] leading-relaxed text-muted-foreground">
+                {group.items.map((item) => (
+                  <li key={item} className="flex gap-1.5">
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent/70" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-4 panel border-destructive/20 p-4">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-destructive/90">Legal &amp; ethical boundary</h2>
+        <ul className="mt-2 space-y-1.5 text-[10.5px] leading-relaxed text-muted-foreground">
+          <li><strong className="text-foreground/90">Authorized use only.</strong> Investigate targets only when you have a lawful basis and permission. OSINT on people can trigger privacy, data-protection and harassment laws.</li>
+          <li><strong className="text-foreground/90">Public does not mean fair game.</strong> Respect the terms of service of every queried site and do not use VEYLSINT to stalk, dox, harass or discriminate.</li>
+          <li><strong className="text-foreground/90">Third parties see your queries.</strong> Each keyless source receives the selector you search. Some log requests outside your control.</li>
+          <li><strong className="text-foreground/90">Not legal advice.</strong> Results may be incomplete, stale, rate-limited or wrong. Verify independently before acting.</li>
+          <li><strong className="text-foreground/90">No dark-web claims.</strong> VEYLSINT has no dark-web coverage and will not pretend otherwise.</li>
         </ul>
       </section>
 
-      <section>
-        <h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Modules & data sources</h2>
-        <ul className="ml-4 list-disc space-y-1 text-muted-foreground mono text-xs">
-          <li><span className="text-foreground">username</span> — existence across 100+ sites (JSON list), concurrent, false-positive heuristics. Reachable ≠ owned.</li>
-          <li><span className="text-foreground">email</span> — MX + SPF + DMARC, Gravatar MD5 probe, keyless breach-source hints/links.</li>
-          <li><span className="text-foreground">domain</span> — RDAP (rdap.org), DNS A/AAAA/MX/TXT/NS, crt.sh Certificate Transparency, Wayback CDX first/last snapshot.</li>
-          <li><span className="text-foreground">ip</span> — RDAP, reverse DNS (PTR), ASN/org, port hints via Shodan InternetDB (keyless).</li>
-          <li><span className="text-foreground">phone</span> — E.164 parse (libphonenumber), carrier (prefix-based, not live HLR), region, timezone. Offline.</li>
-          <li><span className="text-foreground">image</span> — EXIF/GPS, MD5/SHA-256 + perceptual hashes, reverse-image deep links.</li>
-          <li><span className="text-foreground">metadata</span> — any URL: HTTP headers, TLS cert subject/issuer, tech fingerprint.</li>
-        </ul>
-        <p className="mt-1.5 text-xs text-muted-foreground">See <span className="mono">LIMITS.md</span> for which sources break, which need keys later, and legal notes. See <Link href="/tools" className="text-accent">/tools</Link> for the live catalog.</p>
-      </section>
-
-      <section>
-        <h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Honesty model</h2>
-        <ul className="ml-4 list-disc space-y-1 text-muted-foreground">
-          <li><span className="text-foreground">confidence</span> is a subtle dot: <span className="dot dot-verified" /> verified (read directly from an authoritative source) vs <span className="dot dot-unverified" /> unverified (inferred / single-source / heuristic). Never a fake percentage.</li>
-          <li><span className="text-foreground">No inference presented as fact.</span> Anything not directly verified is marked unverified. Absence of a finding ≠ absence of a fact.</li>
-          <li>Timeouts, rate-limits (429), captchas, empty results, and malformed responses are surfaced, not hidden; a module that times out returns partial results plus a marker.</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Architecture</h2>
-        <p className="text-muted-foreground">
-          Next.js 14 (App Router) + TypeScript + Tailwind + shadcn/ui frontend; FastAPI + pydantic v2 + httpx (async) backend; SQLite via SQLModel;
-          in-process asyncio task runner with per-module concurrency caps; no auth; bound to 127.0.0.1; docker-compose (web + api + one volume);
-          no paid API keys. <span className="mono">app/modules/</span> = one file per module; a <span className="mono">ToolRegistry</span> auto-discovers them.
+      <section className="mt-4 panel p-4">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Keyboard</h2>
+        <p className="mt-2 font-mono text-[10.5px] leading-relaxed text-muted-foreground">
+          <kbd className="kbd">⌘K</kbd> or <kbd className="kbd">/</kbd> focus global search · <kbd className="kbd">↵</kbd> run ·
+          <kbd className="kbd">esc</kbd> blur · <kbd className="kbd">tab</kbd> move through controls
         </p>
-      </section>
-
-      <section className="rounded-lg border border-border p-3">
-        <h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Legal & OPSEC</h2>
-        <ul className="ml-4 list-disc space-y-1 text-xs text-muted-foreground">
-          <li><span className="text-foreground">Authorized use only.</span> Only investigate targets you have explicit permission to investigate. OSINT on people can carry legal and ethical duties (privacy law, data-protection regimes, terms of service of queried sites, computer-misuse laws).</li>
-          <li><span className="text-foreground">No auth, local-only.</span> Binds to 127.0.0.1. Anyone with shell access to this machine can read the case database and stored raw responses. Do not expose it on a network.</li>
-          <li><span className="text-foreground">Secrets.</span> All outbound requests go through the backend; never from the browser. No paid keys are required; if you later add keys, keep them server-side and out of logs/exports. recon.local itself never sends your data anywhere except the keyless public sources it queries.</li>
-          <li><span className="text-foreground">Stored data.</span> Raw responses are stored locally truncated to 64 KB; cases persist in SQLite on the local volume. Delete cases and clear cache when done. Some sources log queries server-side outside your control.</li>
-          <li><span className="text-foreground">Not a forensic tool.</span> Results may be incomplete, stale, rate-limited, or wrong. Verify independently. Not legal advice.</li>
-          <li><span className="text-foreground">Kill switch.</span> Aborts all in-flight modules and blocks new outbound work until reset.</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Keyboard</h2>
-        <p className="mono text-xs text-muted-foreground"><kbd className="kbd">/</kbd> focus search · <kbd className="kbd">↵</kbd> run · <kbd className="kbd">esc</kbd> blur · <kbd className="kbd">g c</kbd> cases · <kbd className="kbd">g t</kbd> tools · <kbd className="kbd">g ,</kbd> settings · <kbd className="kbd">g h</kbd> home</p>
       </section>
     </div>
   );

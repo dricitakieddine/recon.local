@@ -1,4 +1,4 @@
-"""Module interface for recon.local OSINT modules.
+"""Module interface for VEYLSINT OSINT modules.
 
 Every module is one file in ``app/modules/`` implementing :class:`Module`.
 The :class:`ToolRegistry` auto-discovers subclasses; adding a module means

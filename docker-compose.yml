@@ -1,24 +1,25 @@
-# recon.local — self-hosted OSINT. docker compose up -> http://localhost:3000
-# two services (web, api), one volume. no auth. bound to 127.0.0.1.
-name: recon-local
+# VEYLSINT — THE WORLD OF OPEN INTELLIGENCE
+# Self-hosted stack: `docker compose up --build` -> web http://localhost:3000
+# Two services (web, api), one volume. The backend binds to localhost.
+name: veylsint
 
 services:
   api:
     build:
       context: ./api
       dockerfile: Dockerfile
-    image: recon-local-api:latest
-    container_name: recon-api
+    image: veylsint-api:latest
+    container_name: veylsint-api
     env_file:
       - .env
     environment:
-      RECON_HOST: 0.0.0.0
-      RECON_PORT: "8000"
-      RECON_DATA_DIR: /data
+      VEYL_HOST: 0.0.0.0
+      VEYL_PORT: "8000"
+      VEYL_DATA_DIR: /data
     volumes:
-      - recon-data:/data
+      - veylsint-data:/data
     ports:
-      - "127.0.0.1:8000:8000"        # bound to localhost; no auth
+      - "127.0.0.1:8000:8000"        # bound to localhost by default
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
@@ -32,19 +33,19 @@ services:
       context: ./web
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
-    image: recon-local-web:latest
-    container_name: recon-web
+        NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:-}
+    image: veylsint-web:latest
+    container_name: veylsint-web
     environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      API_INTERNAL_URL: http://api:8000
       NEXT_TELEMETRY_DISABLED: "1"
     ports:
-      - "127.0.0.1:3000:3000"        # bound to localhost
+      - "127.0.0.1:3000:3000"        # bound to localhost by default
     depends_on:
       api:
         condition: service_healthy
     restart: unless-stopped
 
 volumes:
-  recon-data:
-    name: recon-data
+  veylsint-data:
+    name: veylsint-data

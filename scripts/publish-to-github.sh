@@ -4,15 +4,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-NAME="${1:-recon.local}"
+NAME="${1:-veylsint}"
 
 gh auth status >/dev/null 2>&1 || { echo "Not authenticated. Run: gh auth login"; exit 1; }
 
 # never commit secrets or data
-git check-ignore .env data/recon.db web/node_modules >/dev/null || true
+git check-ignore .env data/veylsint.db web/node_modules >/dev/null || true
 
 git add -A
-git commit -m "recon.local" 2>/dev/null || true
+git commit -m "VEYLSINT" 2>/dev/null || true
 
 # create a PUBLIC repo in your account + push
 gh repo create "$NAME" --public --source=. --remote=origin --push

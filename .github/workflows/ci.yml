@@ -2,35 +2,62 @@ name: CI
 
 on:
   push:
+    branches: [master]
   pull_request:
 
 jobs:
   backend:
-    name: python
+    name: Backend (FastAPI)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with:
+          python-version: "3.12"
       - run: python -m pip install --upgrade pip
       - run: pip install -r requirements.txt
-      - name: import check
-        run: cd api && python -c "import app"
-      - name: pytest
-        run: cd api && python -m pytest
+      - name: Import check
+        working-directory: api
+        run: python -c "import app"
+      - name: Pytest
+        working-directory: api
+        run: python -m pytest
 
   frontend:
-    name: web
+    name: Frontend (Next.js)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: "20", cache: "npm", cache-dependency-path: "web/package-lock.json" }
-      - working-directory: web
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        working-directory: web
         run: npm ci
-      - working-directory: web
-        run: npx tsc --noEmit
-      - working-directory: web
+      - name: Typecheck
+        working-directory: web
+        run: npm run typecheck
+      - name: Lint
+        working-directory: web
         run: npm run lint
-      - working-directory: web
-        run: npx next build
+      - name: Server build
+        working-directory: web
+        run: npm run build
+      - name: Static export
+        working-directory: web
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_PUBLIC_BASE_PATH: "/veylsint"
+        run: npm run build
+      - name: Validate static export
+        working-directory: web
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f out/index.html
+          test -f out/404.html
+          test -f out/.nojekyll
+          test -d out/_next/static
+          grep -q '/veylsint/_next/' out/index.html

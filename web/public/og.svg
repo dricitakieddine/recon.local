@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#041007"/><stop offset=".5" stop-color="#030504"/><stop offset="1" stop-color="#020303"/>
+    </linearGradient>
+    <linearGradient id="sig" x1="120" y1="120" x2="420" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#86efac"/><stop offset=".55" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/>
+    </linearGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M44 0H0v44" fill="none" stroke="#4ade80" stroke-opacity=".08"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)" opacity=".55"/>
+  <circle cx="1060" cy="-40" r="280" fill="#4ade80" opacity=".05"/>
+  <circle cx="120" cy="680" r="240" fill="#38bdf8" opacity=".04"/>
+  <g transform="translate(92 96)">
+    <path d="M84 12 150 50v76l-66 38-66-38V50L84 12Z" fill="#07100b" stroke="#1b3327" stroke-width="3"/>
+    <circle cx="84" cy="88" r="52" stroke="#2b4a39" stroke-width="2.2" opacity=".8"/>
+    <path d="M32 88h104M84 36c16 14 26 32 26 52s-10 38-26 52c-16-14-26-32-26-52s10-38 26-52Z" stroke="#2b4a39" stroke-width="2.2" opacity=".7"/>
+    <path d="M48 50 84 126l36-76" stroke="url(#sig)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="84" cy="126" r="7" fill="#4ade80"/>
+  </g>
+  <text x="300" y="185" fill="#e7f0ea" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="64" font-weight="600" letter-spacing="14">VEYLSINT</text>
+  <text x="303" y="238" fill="#8ea79a" font-family="ui-monospace, monospace" font-size="15" letter-spacing="8">THE WORLD OF OPEN INTELLIGENCE</text>
+  <text x="303" y="330" fill="#cfe0d5" font-family="ui, system-ui, Segoe UI, sans-serif" font-size="26">A static-first, keyless OSINT workstation.</text>
+  <text x="303" y="372" fill="#8ea79a" font-family="ui, system-ui, Segoe UI, sans-serif" font-size="19">Domains · IPs · Emails · Usernames · Phones · Breaches · Public data</text>
+  <g font-family="ui-monospace, monospace" font-size="14" fill="#4ade80">
+    <rect x="303" y="424" width="170" height="38" rx="19" fill="#0b1a12" stroke="#1f4a31"/>
+    <text x="326" y="449">NO API KEY</text>
+    <rect x="490" y="424" width="190" height="38" rx="19" fill="#0b1a12" stroke="#1f4a31"/>
+    <text x="513" y="449">NO ACCOUNT</text>
+    <rect x="697" y="424" width="210" height="38" rx="19" fill="#0b1a12" stroke="#1f4a31"/>
+    <text x="720" y="449">LOCAL-BY-DESIGN</text>
+  </g>
+  <text x="303" y="540" fill="#6d8477" font-family="ui-monospace, monospace" font-size="13" letter-spacing="2">DRICITAKIEDDINE.GITHUB.IO/VEYLSINT</text>
+</svg>

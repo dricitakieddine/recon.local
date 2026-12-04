@@ -16,6 +16,7 @@ out/
 # data
 data/*.db
 data/*.db-*
+data/veylsint.db
 data/recon.db
 !data/.gitkeep
 # editors

@@ -1,4 +1,4 @@
-# recon.local — single-container image (multi-stage). no tunnel dependency.
+# VEYLSINT — single-container image (multi-stage). Optional self-hosting.
 # backend python:3.12 + FastAPI; frontend node:20 Next14; one process group.
 # BOTH stages are glibc (bookworm/slim) — no musl<->glibc node/swc mismatch.
 FROM node:20-bookworm-slim AS webbuild
@@ -21,7 +21,7 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
     NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 \
     HOST=127.0.0.1 API_PORT=8000 \
-    RECON_DATA_DIR=/app/data
+    VEYL_DATA_DIR=/app/data
 # node runtime; npm NOT needed (runtime calls `node node_modules/next/dist/bin/next`).
 # bookworm ships node 18.19, which satisfies Next 14. Both stages are glibc.
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs ca-certificates curl \

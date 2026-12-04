@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="60" y1="40" x2="450" y2="470" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#86efac"/><stop offset=".55" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/>
+    </linearGradient>
+    <radialGradient id="c" cx="0" cy="0" r="1" gradientTransform="translate(256 256) rotate(90) scale(200)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0b1711"/><stop offset="1" stop-color="#040705"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#040705"/>
+  <path d="M256 46 442 152v208L256 466 70 360V152L256 46Z" fill="url(#c)" stroke="#1b3327" stroke-width="8"/>
+  <circle cx="256" cy="256" r="140" stroke="#2b4a39" stroke-width="6" opacity=".7"/>
+  <path d="M116 256h280M256 116c48 40 74 88 74 140s-26 100-74 140c-48-40-74-88-74-140s26-100 74-140Z" stroke="#2b4a39" stroke-width="6" opacity=".65"/>
+  <path d="M154 146 256 354 358 146" stroke="url(#g)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="358" r="20" fill="#4ade80"/>
+  <circle cx="256" cy="358" r="44" stroke="#4ade80" stroke-width="6" opacity=".45"/>
+</svg>

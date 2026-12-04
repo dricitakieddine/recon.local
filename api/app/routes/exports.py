@@ -20,7 +20,7 @@ from app.models import Case, StoredFinding
 router = APIRouter(prefix="/api/cases", tags=["exports"])
 
 METHODOLOGY = (
-    "recon.local aggregates facts from free, keyless public sources. Each finding "
+    "VEYLSINT aggregates facts from free, keyless public sources. Each finding "
     "records its source URL, fetch time, confidence (verified = read directly from an "
     "authoritative source; unverified = inferred/heuristic or single-source and NOT "
     "corroborated), and a raw_ref pointing to a stored copy of the raw response "
@@ -62,7 +62,7 @@ def _case_payload(case: Case, findings: list[StoredFinding]) -> dict:
         "finding_count": len(findings),
         "findings": [f.to_public() for f in findings],
         "methodology": METHODOLOGY,
-        "generator": "recon.local",
+        "generator": "VEYLSINT",
     }
 
 
@@ -73,7 +73,7 @@ def export_json(case_id: int) -> JSONResponse:
         payload = _case_payload(case, findings)
     return JSONResponse(
         payload,
-        headers={"Content-Disposition": f'attachment; filename="recon-case-{case_id}.json"'},
+        headers={"Content-Disposition": f'attachment; filename="veylsint-case-{case_id}.json"'},
     )
 
 
@@ -96,7 +96,7 @@ def export_csv(case_id: int) -> PlainTextResponse:
         ])
     return PlainTextResponse(
         buf.getvalue(), media_type="text/csv",
-        headers={"Content-Disposition": f'attachment; filename="recon-case-{case_id}.csv"'},
+        headers={"Content-Disposition": f'attachment; filename="veylsint-case-{case_id}.csv"'},
     )
 
 
@@ -124,7 +124,7 @@ def _render_html(case: Case, findings: list[StoredFinding]) -> str:
     notes = f"<section class='notes'><h2>Analyst notes</h2><pre>{e(case.notes)}</pre></section>" if case.notes else ""
     modules = ", ".join(map(e, payload["module_list"])) or "(none)"
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>recon.local — {e(case.title)}</title>
+<html lang="en"><head><meta charset="utf-8"><title>VEYLSINT — {e(case.title)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
   :root {{ color-scheme: light; }}
@@ -162,7 +162,7 @@ def _render_html(case: Case, findings: list[StoredFinding]) -> str:
   <footer>
     <h2>Methodology</h2>
     <p>{e(METHODOLOGY)}</p>
-    <p class="muted">recon.local — self-hosted OSINT workspace. Print to PDF with your browser (Ctrl/Cmd+P).</p>
+    <p class="muted">VEYLSINT — The World of Open Intelligence. Print to PDF with your browser (Ctrl/Cmd+P).</p>
   </footer>
 </body></html>"""
 
@@ -174,5 +174,5 @@ def export_html(case_id: int) -> HTMLResponse:
         doc = _render_html(case, findings)
     return HTMLResponse(
         doc,
-        headers={"Content-Disposition": f'inline; filename="recon-case-{case_id}.html"'},
+        headers={"Content-Disposition": f'inline; filename="veylsint-case-{case_id}.html"'},
     )

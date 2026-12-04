@@ -1,61 +1,71 @@
-// Browser only ever talks to our backend; all outbound requests happen server-side in FastAPI.
-// NEXT_PUBLIC_API_BASE: default http://127.0.0.1:8000; set "" to use same-origin /api (Next rewrites -> backend).
-const RAW_BASE =
-  process.env.NEXT_PUBLIC_API_BASE ??
-  process.env.NEXT_PUBLIC_API_URL ??
-  "http://127.0.0.1:8000";
+// Backend client for the optional self-hosted FastAPI mode.
+// In the public static build this module is only used when a backend is configured.
+import { getBackendBase, getBackendToken, setBackendToken } from "./backend";
 
-export const API_BASE = String(RAW_BASE).replace(/\/$/, "");
+export const API_BASE = getBackendBase();
 
-// shared-secret (optional). localStorage key overrides build-time NEXT_PUBLIC_APP_TOKEN.
-const STORAGE_KEY = "recon.appToken";
+export function apiBase(): string {
+  return getBackendBase();
+}
+
 export function getToken(): string {
-  if (typeof window !== "undefined") {
-    const t = window.localStorage.getItem(STORAGE_KEY);
-    if (t) return t;
-  }
-  return process.env.NEXT_PUBLIC_APP_TOKEN || "";
+  return getBackendToken();
 }
-export function setToken(t: string): void {
-  if (typeof window !== "undefined") window.localStorage.setItem(STORAGE_KEY, t);
+
+export function setToken(token: string): void {
+  setBackendToken(token);
 }
+
 function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
-  const tok = getToken();
-  return tok ? { ...extra, Authorization: `Bearer ${tok}` } : extra;
+  const token = getBackendToken();
+  return token ? { ...extra, Authorization: `Bearer ${token}` } : extra;
+}
+
+function requireBase(): string {
+  const base = getBackendBase();
+  if (!base) throw new Error("No self-hosted backend is configured. Add one in Settings, or use the browser engine.");
+  return base;
 }
 
 export async function apiGet<T>(path: string): Promise<T> {
-  const res = await fetch(API_BASE + path, { headers: authHeaders({ Accept: "application/json" }) });
+  const res = await fetch(requireBase() + path, {
+    headers: authHeaders({ Accept: "application/json" }),
+  });
   if (!res.ok) throw new Error(`GET ${path} -> ${res.status}`);
-  return res.json();
+  return res.json() as Promise<T>;
 }
 
 export async function apiSend<T>(path: string, method: string, body?: unknown): Promise<T> {
-  const res = await fetch(API_BASE + path, {
+  const res = await fetch(requireBase() + path, {
     method,
     headers: authHeaders({ "Content-Type": "application/json", Accept: "application/json" }),
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!res.ok) {
     let detail = "";
-    try { detail = JSON.stringify(await res.json()); } catch { /* ignore */ }
+    try {
+      detail = JSON.stringify(await res.json());
+    } catch {
+      /* ignore */
+    }
     throw new Error(`${method} ${path} -> ${res.status} ${detail}`);
   }
-  return res.json();
+  return res.json() as Promise<T>;
 }
 
-export const apiPost = <T>(p: string, b?: unknown) => apiSend<T>(p, "POST", b);
-export const apiPatch = <T>(p: string, b?: unknown) => apiSend<T>(p, "PATCH", b);
-export const apiDelete = <T>(p: string) => apiSend<T>(p, "DELETE");
+export const apiPost = <T,>(path: string, body?: unknown) => apiSend<T>(path, "POST", body);
+export const apiPatch = <T,>(path: string, body?: unknown) => apiSend<T>(path, "PATCH", body);
+export const apiDelete = <T,>(path: string) => apiSend<T>(path, "DELETE");
 
 /** Build an SSE URL for /api/search. Same-origin (relative) when API_BASE is "". */
 export function searchStreamUrl(value: string, type?: string, modules?: string[]): string {
+  const base = getBackendBase();
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const u = new URL(API_BASE + "/api/search", API_BASE ? undefined : origin);
+  const u = new URL(base + "/api/search", base ? undefined : origin);
   u.searchParams.set("value", value);
   if (type) u.searchParams.set("type", type);
   if (modules && modules.length) u.searchParams.set("modules", modules.join(","));
-  const tok = getToken();
-  if (tok) u.searchParams.set("token", tok);
+  const token = getBackendToken();
+  if (token) u.searchParams.set("token", token);
   return u.toString();
 }

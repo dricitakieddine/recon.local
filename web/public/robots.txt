@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dricitakieddine.github.io/veylsint/sitemap.xml

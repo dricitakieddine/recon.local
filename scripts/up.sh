@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bring up recon.local natively + a fresh Cloudflare quick-tunnel.
+# Bring up VEYLSINT natively + a fresh Cloudflare quick-tunnel.
 # - activate .venv, start ./scripts/dev.sh -> logs/dev.log
 # - poll http://127.0.0.1:8000/api/health until 200 (max 30s), exit 1 if not
 # - start cloudflared -> logs/tunnel.log, grep trycloudflare URL, print it

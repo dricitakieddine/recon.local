@@ -1,4 +1,9 @@
-"""FastAPI application factory. Binds 127.0.0.1 by default; no auth."""
+"""FastAPI application factory for VEYLSINT production backend.
+
+Binds 0.0.0.0 by default so it can be reached on production platforms (Render,
+etc.) which inject their own PORT. Strict CORS is enforced: only the GitHub
+Pages origin (RECON_CORS_ORIGINS) plus localhost dev origins are allowed.
+"""
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -20,7 +25,7 @@ from app.core.security import (
     ALLOWED_HOSTS,
     validate_outbound_url,
 )
-from app.routes import cases, exports, image, modules, map as map_route, raw, search, settings as settings_route
+from app.routes import cases, exports, image, modules, map as map_route, raw, search, settings as settings_route, cameras as cameras_route
 
 API_VERSION = "1.0.0"
 
@@ -63,10 +68,8 @@ def create_app() -> FastAPI:
                 return JSONResponse({"detail": "unauthorized"}, status_code=401)
         return await call_next(request)
 
-    # local-only service; browser talks only to this backend.
-    # allow local development, the GitHub Pages origin and any configured origins.
-    # same-origin /api rewrites don't need CORS. Extra origins via RECON_CORS_ORIGINS
-    # (comma-separated; legacy name kept for compatibility).
+    # Strict CORS for production: only the GitHub Pages origin plus localhost
+    # dev origins. Extra origins via RECON_CORS_ORIGINS (comma-separated).
     default_origins = [
         "http://localhost:3000", "http://127.0.0.1:3000",
         "http://localhost:8000", "http://127.0.0.1:8000",
@@ -76,10 +79,10 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=default_origins + extra,
-        allow_origin_regex=r"https://.*\.trycloudflare\.com",
+        allow_origin_regex=None,
         allow_credentials=False,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Accept"],
     )
 
     # Apply security middleware (rate limiting, validation, security headers)
@@ -93,6 +96,7 @@ def create_app() -> FastAPI:
     app.include_router(settings_route.router)
     app.include_router(image.router)
     app.include_router(map_route.router)
+    app.include_router(cameras_route.router)
 
     @app.get("/api/health", tags=["system"])
     def health() -> dict:

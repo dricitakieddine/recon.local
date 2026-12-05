@@ -4,15 +4,21 @@
  * Layer visibility panel for the intelligence map.
  * Controls which overlay layers are rendered and shows provider status
  * (record count, last updated, error state) for each layer.
+ *
+ * Honest data contract: a layer is never labelled LIVE when it has zero
+ * records. States: OFF, EMPTY, OK (N records), ERR, DOWN.
  */
 
 import { useState } from "react";
-import { Layers, Eye, EyeOff, ChevronDown, ChevronUp, AlertCircle, RefreshCw } from "lucide-react";
+import { Layers, Eye, EyeOff, ChevronDown, ChevronUp, AlertCircle, RefreshCw, Bug, TriangleAlert } from "lucide-react";
 import { type MapLayerDef } from "./map-style";
 import { MapDataState, LayerData } from "@/lib/map-data";
+import { getBackendBase } from "@/lib/backend";
+import { Button } from "@/components/ui/button";
 
 export function LayerPanel({ layers, setLayerVisibility, pollState }: { layers: MapLayerDef[]; setLayerVisibility: (id: string, visible: boolean) => void; pollState: MapDataState | null }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [diagnostic, setDiagnostic] = useState<{ running: boolean; result: any | null; error: string | null }>({ running: false, result: null, error: null });
 
   const overlays = layers.filter((l) => l.category === "overlay");
 
@@ -27,6 +33,27 @@ export function LayerPanel({ layers, setLayerVisibility, pollState }: { layers: 
   };
 
   const layerData = pollState?.layers ?? {};
+
+  const backendBase = getBackendBase();
+
+  async function runDiagnostic() {
+    if (!backendBase) return;
+    setDiagnostic({ running: true, result: null, error: null });
+    try {
+      const res = await fetch(`${backendBase.replace(/\/+$/, "")}/api/map/diagnostic`, {
+        signal: AbortSignal.timeout(30_000),
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) {
+        setDiagnostic({ running: false, result: null, error: `HTTP ${res.status}` });
+        return;
+      }
+      const data = await res.json();
+      setDiagnostic({ running: false, result: data, error: null });
+    } catch (e) {
+      setDiagnostic({ running: false, result: null, error: e instanceof Error ? e.message : "diagnostic failed" });
+    }
+  }
 
   return (
     <div className="fixed top-24 left-4 z-50 w-72 flex flex-col gap-2">
@@ -43,7 +70,61 @@ export function LayerPanel({ layers, setLayerVisibility, pollState }: { layers: 
           <Layers className="h-4 w-4 text-accent" />
           <span className="pl-1">Map Layers</span>
         </div>
+        {backendBase && (
+          <Button size="icon" variant="ghost" onClick={runDiagnostic} disabled={diagnostic.running} aria-label="Run map diagnostic">
+            {diagnostic.running ? (
+              <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Bug className="h-3.5 w-3.5" />
+            )}
+          </Button>
+        )}
       </div>
+
+      {/* Diagnostic result */}
+      {diagnostic.result && (
+        <div className="mt-2 p-2 rounded border border-border/60 bg-card/80 backdrop-blur">
+          <div className="flex items-center gap-2 mb-1">
+            <TriangleAlert className="h-3 w-3 text-accent" />
+            <span className="font-mono text-[9px] text-accent font-semibold">Map Diagnostic</span>
+            <span className={`ml-auto font-mono text-[8px] ${diagnostic.result.ok ? "text-green-400" : "text-red-400"}`}>
+              {diagnostic.result.ok ? "ALL OK" : "ISSUES FOUND"}
+            </span>
+          </div>
+          <div className="space-y-1 text-[8.5px]">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground/60">Basemap:</span>
+              <span className={`font-mono ${diagnostic.result.basemap.ok ? "text-green-400" : "text-red-400"}`}>
+                {diagnostic.result.basemap.ok ? "OK" : diagnostic.result.basemap.error || "FAILED"}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground/60">Layers:</span>
+              <span className="font-mono text-muted-foreground">{diagnostic.result.summary?.healthy_layers ?? 0}/{diagnostic.result.summary?.total_layers ?? 0}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground/60">Features:</span>
+              <span className="font-mono text-accent">{diagnostic.result.summary?.total_features ?? 0}</span>
+            </div>
+            {Object.entries(diagnostic.result.layers || {}).map(([key, layer]: [string, any]) => (
+              <div key={key} className="flex justify-between gap-2">
+                <span className="font-mono text-[8px] text-muted-foreground/60 truncate" title={key}>{key}</span>
+                <span className={`font-mono text-[8px] ${layer.healthy ? (layer.empty ? "text-cyan-400" : "text-green-400") : "text-red-400"}`}>
+                  {layer.empty ? "EMPTY" : layer.record_count}
+                </span>
+              </div>
+            ))}
+            {diagnostic.result.error && (
+              <div className="font-mono text-[8px] text-red-400 mt-1">{diagnostic.result.error}</div>
+            )}
+          </div>
+        </div>
+      )}
+      {diagnostic.error && (
+        <div className="mt-2 p-2 rounded border border-destructive/30 bg-destructive/10">
+          <span className="font-mono text-[8px] text-destructive">Diagnostic error: {diagnostic.error}</span>
+        </div>
+      )}
 
       {/* List */}
       {!collapsed && (
@@ -73,15 +154,17 @@ export function LayerPanel({ layers, setLayerVisibility, pollState }: { layers: 
 function ProviderRow({ status }: { status: any }) {
   const healthy = status.healthy ?? false;
   const count = status.record_count ?? 0;
-  const color = healthy ? (count > 0 ? "text-green-400" : "text-cyan-400") : "text-red-400";
-  const dot = healthy ? "bg-green-500" : "bg-red-500";
+  const error = status.last_error;
+  const color = error ? "text-red-400" : healthy ? (count > 0 ? "text-green-400" : "text-cyan-400") : "text-muted-foreground";
+  const dot = error ? "bg-red-500" : healthy ? (count > 0 ? "bg-green-500" : "bg-cyan-500") : "bg-muted-foreground";
+  const label = error ? "ERR" : healthy ? (count > 0 ? `${count}` : "EMPTY") : "DOWN";
   return (
     <div className="flex items-center justify-between gap-2 px-2 py-1 rounded border border-border/60 bg-card/80 backdrop-blur">
       <div className="flex items-center gap-2 min-w-0">
         <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
         <span className={`font-mono text-[9px] uppercase tracking-[0.08em] ${color}`}>{status.name}</span>
       </div>
-      <span className="font-mono text-[9px] text-muted-foreground">{count}</span>
+      <span className={`font-mono text-[9px] ${color}`}>{label}</span>
     </div>
   );
 }
@@ -103,8 +186,8 @@ function LayerRow({
   const error = data?.error;
   const lastUpdated = data?.lastUpdated;
 
-  // Derive a status chip
-  let chipLabel = visible ? "LIVE" : "OFF";
+  // Derive an honest status chip — never "LIVE" with zero records.
+  let chipLabel: string;
   let chipColor: string;
   if (error) {
     chipLabel = "ERR";
@@ -116,9 +199,10 @@ function LayerRow({
     chipLabel = `${count}`;
     chipColor = "text-green-400 border-green-400/30 bg-green-400/10";
   } else if (visible) {
-    chipLabel = "LIVE";
+    chipLabel = "EMPTY";
     chipColor = "text-cyan-400 border-cyan-400/30 bg-cyan-400/10";
   } else {
+    chipLabel = "OFF";
     chipColor = "text-muted-foreground border-border/60 bg-card/80";
   }
 
@@ -149,7 +233,7 @@ function LayerRow({
       </div>
       <span
         className={`flex h-5 items-center justify-center w-5 rounded-full border text-[9px] font-mono font-medium ${chipColor}`}
-        title={error ? error : lastUpdated ? `Updated ${formatRelative(lastUpdated)}` : undefined}
+        title={error ? error : lastUpdated ? `Updated ${formatRelative(lastUpdated)}` : chipLabel === "EMPTY" ? "No data received yet" : undefined}
       >
         {chipLabel}
       </span>

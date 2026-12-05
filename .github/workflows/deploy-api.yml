@@ -1,0 +1,112 @@
+name: Deploy VEYLSINT API to Render
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'api/**'
+      - 'render.yaml'
+      - '.github/workflows/deploy-api.yml'
+  workflow_dispatch:
+    # Manual trigger for ad-hoc deploys
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to Render
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Render Registry
+        uses: docker/login-action@v3
+        with:
+          registry: registry.render.com
+          username: ${{ secrets.RENDER_REGISTRY_USERNAME }}
+          password: ${{ secrets.RENDER_REGISTRY_PASSWORD }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./api
+          push: true
+          tags: registry.render.com/${{ secrets.RENDER_SERVICE_NAME }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Trigger Render Deploy
+        if: success()
+        run: |
+          curl -X POST "https://api.render.com/v1/services/${{ secrets.RENDER_SERVICE_ID }}/deploys" \
+            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{"clearCache": "do_not_clear"}'
+        env:
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+
+      - name: Wait for Deploy
+        if: success()
+        run: |
+          echo "Deploy triggered. Check Render dashboard for status."
+          echo "Service URL: https://${{ secrets.RENDER_SERVICE_NAME }}.onrender.com"
+
+  test:
+    name: Verify Deployed API
+    needs: deploy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./api
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run basic smoke test
+        run: |
+          import json, requests
+          url = "https://${{ secrets.RENDER_SERVICE_NAME }}.onrender.com/api/health"
+          r = requests.get(url, timeout=15)
+          print(f"Status: {r.status_code}")
+          print(f"Response: {r.json()}")
+          assert r.status_code == 200, f"Health check failed: {r.status_code}"
+          assert r.json().get("status") == "ok", "Expected status ok"
+          print("✓ API health check passed")
+
+      - name: Run security status test
+        run: |
+          import requests
+          url = "https://${{ secrets.RENDER_SERVICE_NAME }}.onrender.com/api/security/status"
+          r = requests.get(url, timeout=15)
+          data = r.json()
+          assert r.status_code == 200
+          assert data["app_token_configured"] == True, "APP_TOKEN must be configured"
+          assert data["cors_origins_configured"] == True, "CORS origins must be configured"
+          print(f"✓ Security status OK: providers={data['providers_configured']}")
+
+      - name: Run map endpoints test
+        run: |
+          import requests
+          base = "https://${{ secrets.RENDER_SERVICE_NAME }}.onrender.com/api/map"
+          for layer in ["aviation", "maritime", "satellites", "cameras", "weather", "incidents", "status"]:
+            r = requests.get(f"{base}/{layer}", timeout=30)
+            print(f"  {layer}: HTTP {r.status_code} ({len(r.json().get('features',[]))} features)")
+            assert r.status_code == 200, f"Endpoint {layer} failed: {r.status_code}"
+          print("✓ All map endpoints accessible")

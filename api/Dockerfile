@@ -1,30 +1,50 @@
-# recon.local API — Python 3.11 FastAPI
-FROM python:3.11-slim
+# VEYLSINT FastAPI backend for Render deployment
+# Multi-stage build for smaller production image
+FROM python:3.13-slim AS builder
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
-    RECON_HOST=0.0.0.0 \
-    RECON_PORT=8000 \
-    RECON_DATA_DIR=/data
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# system deps for image hashing + TLS (Pillow ships wheels; keep minimal)
+# Install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir --user -r requirements.txt
+
+# Production stage
+FROM python:3.13-slim
+
+# Install runtime dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates curl \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+# Create non-root user
+RUN useradd -m -u 1000 appuser
 
-COPY app ./app
+WORKDIR /app
 
-# data volume (SQLite db + cache)
-RUN mkdir -p /data
-VOLUME ["/data"]
+# Copy installed packages from builder
+COPY --from=builder /root/.local /home/appuser/.local
+ENV PATH=/home/appuser/.local/bin:$PATH
 
+# Copy application code
+COPY --chown=appuser:appuser app ./app
+COPY --chown=appuser:appuser requirements.txt .
+
+# Create data directory for SQLite
+RUN mkdir -p /app/data && chown appuser:appuser /app/data
+
+USER appuser
+
+# Expose port (Render sets PORT env var)
 EXPOSE 8000
 
-# single-user local app; bind 0.0.0.0 inside container, publish to 127.0.0.1 on host
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')" || exit 1
+
+# Run the app
+CMD ["python", "-m", "app.main"]

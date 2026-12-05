@@ -16,11 +16,10 @@
 export const dynamic = "force-dynamic";
 
 import { useEffect, useState, useCallback, useRef } from "react";
-import { Search, RefreshCw, Crosshair, Maximize, Minimize, Compass, Share2, ChevronLeft } from "lucide-react";
+import { Search, RefreshCw, Crosshair, Compass, Share2, ChevronLeft, Globe } from "lucide-react";
 import { useMap } from "@/components/map/map-context";
 import { MapProvider } from "@/components/map/map-context";
 import { LayerPanel } from "@/components/map/layer-panel";
-import { LAYER_PAINTS } from "@/components/map/map-style";
 import { mapData, MapDataState } from "@/lib/map-data";
 import { Button } from "@/components/ui/button";
 
@@ -36,8 +35,6 @@ interface MapMarker {
   source?: string;
   confidence?: "verified" | "unverified";
 }
-
-const LAYER_ORDER: string[] = ["aviation", "maritime", "satellites", "cameras", "weather", "incidents"];
 
 function statusColor(healthy: boolean | null, count: number): string {
   if (healthy === false) return "text-red-400";
@@ -55,7 +52,7 @@ function EntityDetail({ entity, onClose }: { entity: MapMarker; onClose: () => v
             {entity.type === "satellite" ? (
               <svg className="h-5 w-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
             ) : entity.type === "aircraft" ? (
-              <svg className="h-5 w-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 19.5C5 20.28 5.695 21 6.5 21H18.5c.806 0 1.5-.72 1.5-1.5V19.5c0-.806-.695-1.5-1.5-1.5H6.5c-.806 0-1.5.694-1.5 1.5z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 19.5v-.735c0-.61.307-1.165.794-1.527L8.126 16l2.602-2.602c.319-.319.75-.499 1.268-.499h1.06c.518 0 .949.18 1.268.499l2.602 2.602 1.732-1.732c.487-.487.794-1.042.794-1.527V4.5c0-.806-.695-1.5-1.5-1.5H6.5c-.806 0-1.5.72-1.5 1.5v12.765c0 .61-.307 1.165-.794 1.527L6.374 19l-2.602 2.602c-.487.487-.794 1.042-.794 1.527z" /></svg>
+              <svg className="h-5 w-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 19.5C5 20.28 5.695 21 6.5 21H18.5c.806 0 1.5-.72 1.5-1.5V19.5c0-.806-.695-1.5-1.5-1.5H6.5c-.806 0-1.5.694-1.5 1.5z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 19.5v-.735c0-.61.307-1.165.794-1.527L8.126 16l2.602-2.602c.319-.319.75-.499 1.268-.499h1.06c.518 0 .949.18 1.268.499l2.602 2.602 1.732-1.732c.487-.487.794-1.042.794-1.527V4.5c0-.806-.695-1.5-1.5-1.5H6.5c-.806 0-1.5.72-1.5 1.5v12.765c0 .61-.307 1.165-.794 1.527L6.374 19l-2.602 2.602c-.487-.487-.794 1.042-.794 1.527z" /></svg>
             ) : entity.type === "vessel" ? (
               <svg className="h-5 w-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 19.5L3 21l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5 2 1.5 2-1.5 2 1.5 2-1.5L21 19.5V18l-2-1.5L19 16.5l-2 1.5L17 15l-2 1.5L15 13.5l-2 1.5L13 12l-2 1.5L11 10.5l-2 1.5L9 9l-2 1.5L7 7.5l-2 1.5L5 6V19.5z" /></svg>
             ) : entity.type === "camera" ? (
@@ -108,7 +105,7 @@ function EntityDetail({ entity, onClose }: { entity: MapMarker; onClose: () => v
 }
 
 function MapPageInner() {
-  const { map, isReady, flyTo, addMarkers, layers, setLayerVisibility, selectedEntity, setSelectedEntity, highlightEntity } = useMap();
+  const { map, isReady, flyTo, addMarkers, layers, setLayerVisibility, selectedEntity, setSelectedEntity, isGlobe, setGlobeMode } = useMap();
   const [searchQuery, setSearchQuery] = useState("");
   const [fullscreen, setFullscreen] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
@@ -184,17 +181,7 @@ function MapPageInner() {
       setPollState(state);
       if (!map || !isReady) return;
       for (const [layerId, layerData] of Object.entries(state.layers)) {
-        const sourceId = `source-${layerId}`;
-        if (map.getSource(sourceId)) {
-          (map.getSource(sourceId) as maplibregl.GeoJSONSource).setData({
-            type: "FeatureCollection",
-            features: layerData.markers.map((f) => ({
-              type: "Feature",
-              properties: { title: f.title, description: f.description, type: f.type, source: f.source, confidence: f.confidence },
-              geometry: { type: "Point", coordinates: [f.lng, f.lat] },
-            })),
-          });
-        }
+        addMarkers(layerId, layerData.markers);
       }
     });
 
@@ -204,59 +191,7 @@ function MapPageInner() {
       unsubscribeRef.current?.();
       mapData.stop();
     };
-  }, [map, isReady]);
-
-  // Wire live data to map layers when ready. Ensure each overlay source/layer exists even when empty.
-  useEffect(() => {
-    if (!map || !isReady) return;
-    layers.forEach((layer) => {
-      if (layer.category !== "overlay") return;
-      const sourceId = `source-${layer.id}`;
-      const layerId = `overlay-${layer.id}`;
-      if (!map.getSource(sourceId)) {
-        map.addSource(sourceId, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-        map.addLayer({
-          id: layerId,
-          type: "circle",
-          source: sourceId,
-          paint: LAYER_PAINTS[layer.id] || { "circle-radius": 5, "circle-color": "#4ade80" },
-          layout: { visibility: layer.visible ? "visible" : "none" },
-        });
-      }
-    });
-  }, [map, isReady, layers]);
-
-  // Click-to-select entity detail: cycle through visible markers on click.
-  useEffect(() => {
-    if (!map) return;
-    const handler = (e: maplibregl.MapMouseEvent) => {
-      // Only handle clicks on overlay layers
-      const features = map.queryRenderedFeatures(e.point, {
-        layers: LAYER_ORDER.map((l) => `overlay-${l}`),
-      });
-      if (features.length > 0) {
-        const f = features[0] as any;
-        const p = f.properties || {};
-        const coords = f.geometry?.coordinates || [0, 0];
-        setSelectedEntity({
-          lng: Number(coords[0]) || 0,
-          lat: Number(coords[1]) || 0,
-          title: p.title || p.name || undefined,
-          description: p.description || undefined,
-          type: p.type || undefined,
-          source: p.source || undefined,
-          confidence: p.confidence as "verified" | "unverified" | undefined,
-        });
-        highlightEntity(Number(coords[0]) || 0, Number(coords[1]) || 0, 6);
-      } else {
-        setSelectedEntity(null);
-      }
-    };
-    map.on("click", handler);
-    return () => {
-      map.off("click", handler);
-    };
-  }, [map, highlightEntity, setSelectedEntity]);
+  }, [map, isReady, addMarkers]);
 
   return (
     <div className="relative h-full w-full bg-[#040705] overflow-hidden">
@@ -301,16 +236,26 @@ function MapPageInner() {
             <Compass className="h-4 w-4" />
           </Button>
           <Button size="icon" variant="ghost" onClick={() => map?.fitBounds([[-18, -55], [55, 80]], { padding: 40, duration: 1000 })}>
-            <Maximize className="h-4 w-4" />
+            <Globe className="h-4 w-4" />
           </Button>
+          {!isGlobe && (
+            <Button size="icon" variant="ghost" onClick={() => setGlobeMode(true)}>
+              <Globe className="h-4 w-4" />
+            </Button>
+          )}
+          {isGlobe && (
+            <Button size="icon" variant="ghost" onClick={() => setGlobeMode(false)}>
+              <Compass className="h-4 w-4" />
+            </Button>
+          )}
           {!fullscreen && (
             <Button size="icon" variant="ghost" onClick={() => setFullscreen(true)}>
-              <Maximize className="h-4 w-4" />
+              <Crosshair className="h-4 w-4" />
             </Button>
           )}
           {fullscreen && (
             <Button size="icon" variant="ghost" onClick={() => setFullscreen(false)}>
-              <Minimize className="h-4 w-4" />
+              <Crosshair className="h-4 w-4" />
             </Button>
           )}
           <Button size="icon" variant="ghost" onClick={() => map?.resetNorth({ duration: 800 })}>
@@ -329,7 +274,9 @@ function MapPageInner() {
           <span className="w-px h-3 bg-border/60" />
           <span className="font-mono text-[10px] text-accent">MapLibre GL JS</span>
           <span className="w-px h-3 bg-border/60" />
-          <span className="font-mono text-[10px] text-muted-foreground">CartoDB Dark · no key</span>
+          <span className="font-mono text-[10px] text-muted-foreground">{isGlobe ? "3D Globe" : "CartoDB Dark"}</span>
+          <span className="w-px h-3 bg-border/60" />
+          <span className="font-mono text-[10px] text-muted-foreground">no key</span>
         </div>
         <div className="flex items-center gap-2 rounded-md border border-border/60 bg-card/80 backdrop-blur px-2 py-1.5">
           <span className="font-mono text-[10px] text-muted-foreground">Overlays:</span>

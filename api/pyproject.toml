@@ -18,6 +18,7 @@ dependencies = [
     "Pillow==11.1.0",
     "python-multipart==0.0.20",
     "aiosqlite==0.20.0",
+    "sgp4==2.27",
 ]
 
 [tool.pytest.ini_options]

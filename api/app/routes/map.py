@@ -118,3 +118,105 @@ async def map_status() -> dict:
         "providers": {key: p.get_status() for key, p in providers.items()},
         "total_records": sum(p.record_count for p in providers.values()),
     }
+
+
+@router.get("/diagnostic")
+async def map_diagnostic() -> dict:
+    """Automated map diagnostic: checks basemap, backend, every layer endpoint,
+    GeoJSON validity, and feature counts. Returns honest results — never
+    fabricates data or labels empty results as healthy."""
+    from datetime import datetime, timezone
+
+    layer_keys = ["aviation", "maritime", "satellites", "cameras", "weather", "incidents"]
+    provider_map = {
+        "aviation": get_aviation_provider,
+        "maritime": get_maritime_provider,
+        "satellites": get_satellites_provider,
+        "cameras": get_cameras_provider,
+        "weather": get_weather_provider,
+        "incidents": get_incidents_provider,
+    }
+
+    results: dict[str, dict] = {}
+    overall_ok = True
+
+    for key in layer_keys:
+        provider_fn = provider_map[key]
+        provider = provider_fn()
+        try:
+            features = await provider.fetch_data()
+            # Validate each feature is valid GeoJSON
+            valid_features = 0
+            invalid_features = 0
+            for f in features:
+                try:
+                    geom = f.geometry or {}
+                    coords = geom.get("coordinates", [])
+                    if geom.get("type") == "Point" and isinstance(coords, list) and len(coords) == 2:
+                        lng, lat = coords
+                        if isinstance(lng, (int, float)) and isinstance(lat, (int, float)):
+                            if -180 <= lng <= 180 and -90 <= lat <= 90:
+                                valid_features += 1
+                                continue
+                    invalid_features += 1
+                except Exception:
+                    invalid_features += 1
+
+            status = provider.get_status()
+            results[key] = {
+                "provider": status.get("name", key),
+                "healthy": status.get("healthy", False),
+                "record_count": status.get("record_count", 0),
+                "valid_features": valid_features,
+                "invalid_features": invalid_features,
+                "last_error": status.get("last_error"),
+                "last_fetch": status.get("last_fetch"),
+                "empty": len(features) == 0,
+            }
+            if status.get("last_error") or len(features) == 0:
+                overall_ok = False
+        except Exception as exc:
+            results[key] = {
+                "provider": key,
+                "healthy": False,
+                "record_count": 0,
+                "valid_features": 0,
+                "invalid_features": 0,
+                "last_error": str(exc),
+                "last_fetch": None,
+                "empty": True,
+            }
+            overall_ok = False
+
+    # Check basemap availability (CartoDB Dark Matter tile)
+    basemap_ok = False
+    basemap_error = None
+    try:
+        import httpx
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get("https://basemaps.cartocdn.com/dark_all/0/0/0.png")
+            basemap_ok = resp.status_code == 200
+            if not basemap_ok:
+                basemap_error = f"HTTP {resp.status_code}"
+    except Exception as exc:
+        basemap_error = str(exc)
+    if not basemap_ok:
+        overall_ok = False
+
+    return {
+        "ok": overall_ok,
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "basemap": {
+            "provider": "CartoDB Dark Matter",
+            "url": "https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+            "ok": basemap_ok,
+            "error": basemap_error,
+        },
+        "layers": results,
+        "summary": {
+            "total_layers": len(layer_keys),
+            "healthy_layers": sum(1 for r in results.values() if r["healthy"]),
+            "empty_layers": sum(1 for r in results.values() if r["empty"]),
+            "total_features": sum(r["valid_features"] for r in results.values()),
+        },
+    }

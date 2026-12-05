@@ -70,10 +70,86 @@ def _difference_hash(img: "Image.Image", size: int = 8) -> str:
     return f"{int(''.join(bits), 2):0{size*size//4}x}"
 
 
+def _perceptual_hash(img: "Image.Image", size: int = 32) -> str:
+    """Compute a perceptual hash (pHash) using the DCT of the luminance channel.
+
+    pHash is robust to minor resizing, compression, and colour changes. Returns
+    a hex string. Two images with similar pHash values are likely visually
+    similar — not a guarantee, and never used for biometric identification.
+    """
+    try:
+        import numpy as np
+    except Exception:
+        # Fallback: use aHash if numpy unavailable
+        return _average_hash(img)
+
+    # Grayscale, resize to 32x32
+    g = img.convert("L").resize((size, size))
+    data = np.asarray(g, dtype=np.float64)
+
+    # 2D DCT
+    dct = np.fft.dct(np.fft.dct(data.T, norm="ortho").T, norm="ortho")
+
+    # Top-left 8x8 excluding DC (0,0) -> 64 coefficients
+    coeffs = dct[1:9, 1:9].flatten()
+    median = float(np.median(coeffs))
+    bits = "".join("1" if c > median else "0" for c in coeffs)
+    return f"{int(bits, 2):0{len(bits)//4}x}"
+
+
+def _hamming_distance_hex(h1: str, h2: str) -> int | None:
+    """Hamming distance between two hex-encoded hashes. None if lengths differ."""
+    if len(h1) != len(h2):
+        return None
+    try:
+        n1 = int(h1, 16)
+        n2 = int(h2, 16)
+    except ValueError:
+        return None
+    x = n1 ^ n2
+    return bin(x).count("1")
+
+
+def _looks_recompressed(img: "Image.Image") -> dict[str, Any]:
+    """Heuristic edit/recompression detection.
+
+    Returns a dict with "suspected" (bool) and "notes". This is a statistical
+    heuristic only — never presented as proof of manipulation.
+    """
+    notes: list[str] = []
+    suspected = False
+
+    # Check for EXIF software/editors that suggest post-processing
+    try:
+        exif = img.getexif()
+    except Exception:
+        exif = None
+    if exif:
+        tagnames = getattr(ExifTags, "TAGS", {})
+        for tag_id, val in exif.items():
+            name = tagnames.get(tag_id, str(tag_id))
+            if name in ("Software", "Modifier", "Editor") and val:
+                sval = str(val)
+                for keyword in ("Photoshop", "GIMP", "Paint", "Lightroom", "Canva", "Editor"):
+                    if keyword.lower() in sval.lower():
+                        suspected = True
+                        notes.append(f"EXIF {name}: {sval}")
+                        break
+
+    # Check image format for recompression hints
+    fmt = (img.format or "").upper()
+    if fmt == "JPEG":
+        # JPEG quality estimation is unreliable without full decode; note it
+        notes.append("JPEG format — may have been recompressed")
+        # Not flagging as suspected by default since JPEG is a common capture format
+
+    return {"suspected": suspected, "notes": notes}
+
+
 class ImageModule(Module):
     key = "image"
     name = "Image"
-    description = "EXIF/GPS extraction, MD5/SHA256 + perceptual hash, reverse-image deep links."
+    description = "EXIF/GPS extraction, MD5/SHA256 + perceptual hash (pHash), edit detection, reverse-image deep links."
     selector_types = ("image",)
     source_url = None
     timeout = 20.0
@@ -136,6 +212,30 @@ class ImageModule(Module):
         findings.append(self.finding(category="image", label="mode", value=img.mode, confidence="verified"))
         findings.append(self.finding(category="hash", label="aHash", value=_average_hash(img), confidence="unverified"))
         findings.append(self.finding(category="hash", label="dHash", value=_difference_hash(img), confidence="unverified"))
+        findings.append(self.finding(category="hash", label="pHash", value=_perceptual_hash(img), confidence="unverified"))
+
+        # Edit/recompression detection (heuristic only)
+        edit = _looks_recompressed(img)
+        if edit["suspected"]:
+            findings.append(self.finding(
+                category="image", label="edit detection",
+                value="Possible post-processing detected",
+                confidence="unverified",
+                note="; ".join(edit["notes"]),
+            ))
+        elif edit["notes"]:
+            findings.append(self.finding(
+                category="image", label="edit detection",
+                value="No clear signs of post-processing",
+                confidence="unverified",
+                note="; ".join(edit["notes"]),
+            ))
+        else:
+            findings.append(self.finding(
+                category="image", label="edit detection",
+                value="Unable to determine",
+                confidence="unverified",
+            ))
 
         findings.extend(self._exif(img, raw_ref))
 

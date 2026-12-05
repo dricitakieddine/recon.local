@@ -1,0 +1,62 @@
+# VEYLSINT Infrastructure as Code for Render
+# Deploy with: render blueprint launch --repo https://github.com/dricitakieddine/veylsint
+# Or connect repo in Render Dashboard and select this blueprint
+
+services:
+  - type: web
+    name: veylsint-api
+    runtime: docker
+    dockerfilePath: ./api/Dockerfile
+    region: frankfurt  # EU region for GDPR compliance
+    plan: free
+    # Auto-deploy on push to master
+    autoDeploy: true
+    # Health check endpoint
+    healthCheckPath: /api/health
+    # Environment variables
+    envVars:
+      - key: APP_TOKEN
+        # Generate a secure random token: openssl rand -hex 32
+        sync: false
+      - key: VEYL_HOST
+        value: "0.0.0.0"
+      - key: VEYL_PORT
+        value: "8000"
+      - key: VEYL_DATA_DIR
+        value: "/app/data"
+      - key: VEYL_DB_PATH
+        value: "/app/data/veylsint.db"
+      - key: VEYL_CACHE_DB_PATH
+        value: "/app/data/cache.db"
+      - key: RECON_CORS_ORIGINS
+        value: "https://dricitakieddine.github.io"
+      # Provider API keys - set these in Render dashboard as secrets
+      - key: OPENSKEY_USERNAME
+        sync: false
+      - key: OPENSKEY_PASSWORD
+        sync: false
+      - key: OPENWEATHER_API_KEY
+        sync: false
+      # Render provides PORT automatically
+      - key: PORT
+        value: "8000"
+    # Disk for persistent SQLite (optional - free tier has 30-day expiry)
+    # Uncomment for persistent data across deploys
+    # disks:
+    #   - name: data
+    #     mountPath: /app/data
+    #     sizeGB: 1
+
+  # Optional: Static site deployment for frontend (already on GitHub Pages)
+  # This is here as reference if you want to move to Render Static Sites
+  # - type: web
+  #   name: veylsint-frontend
+  #   runtime: static
+  #   buildCommand: cd web && npm run build
+  #   staticPublishPath: ./out
+  #   envVars:
+  #     - key: NEXT_PUBLIC_API_BASE
+  #       fromService:
+  #         name: veylsint-api
+  #         type: web
+  #         property: hostport

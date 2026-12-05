@@ -69,6 +69,9 @@ export function MapProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
+    // Use local CSP-compliant MapLibre worker (served from /public)
+    maplibregl.setWorkerUrl("/maplibre-gl-csp-worker.js");
+
     const map = new maplibregl.Map({
       container: containerRef.current,
       style: DARK_BASE_STYLE,
